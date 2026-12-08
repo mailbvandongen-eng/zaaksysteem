@@ -38,6 +38,7 @@ Bij **elke wijziging** aan de website moet de changelog worden bijgewerkt in `js
 - Oorzaken A/B per station zijn een eerste versie; Bob kijkt ze na.
 - Meting ouder dan 2 uur → grijs. Bron weg → laatst bekende stand uit localStorage.
 - Nooit interne adressen of servernamen in deze (openbare) repo zetten; een test bewaakt dat alleen `controle: 'auto'` een url heeft.
+- Meting draait op twee plekken: Bobs server (`ketenkaart-meting.timer`, elk kwartier, `tools/keten-push.sh`; eenheden in `/root/server/system/etc/systemd/system/`) en de GitHub Action (vangnet; GitHub start geplande runs onbetrouwbaar). Beide overschrijven één commit op branch `status`.
 - GitHub zet geplande Actions uit na 60 dagen zonder commits op `main`. Grijze lampjes met "te oud" → workflow weer aanzetten in het tabblad Actions.
 
 ### Testen
