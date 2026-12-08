@@ -2,8 +2,9 @@
 
 De ketenkaart op https://mailbvandongen-eng.github.io/zaaksysteem/keten.html laat per station een lampje zien.
 Openbare stations (DigiD, e-loket, eDiensten) worden elk kwartier gemeten door GitHub.
-Interne stations (Rx.Enterprise, ZS-DMS, Cloud Adapter, Suite4SD, Centric BZ, Enable-U, Corsa, Rx.Front, DDS)
-kunnen alleen vanuit het netwerk van de gemeente worden gemeten. Die lampjes blijven grijs tot er een meetpunt is.
+Interne stations (Rx.Enterprise, Suite4SD, Centric BZ, DDS, Enable-U, Corsa, Rx.Front)
+kunnen alleen vanuit het netwerk van de gemeente worden gemeten. Zonder meetpunt zet beheer of een keyuser
+het lampje zelf met Nalopen (Ja/Nee). Een meetpunt maakt dat automatisch.
 
 ## Wat het meetpunt doet
 Elk kwartier per station één verzoek naar het adres (endpoint). Het script kijkt:
@@ -20,8 +21,6 @@ Het veld `url` moet je vóór het uploaden weghalen (zie stap 3).
    ```json
    {
      "rxe": "https://<rx-enterprise>/…",
-     "zsdms": "https://<zs-dms-endpoint>/…",
-     "cloudadapter": "https://<cloud-adapter>/…",
      "suite4sd": "https://<suite4sd>/…",
      "centricbz": "https://<centric-bz>/…",
      "enableu": "https://<enable-u>/…",
@@ -50,6 +49,6 @@ Dan staat er dus nooit een groen lampje terwijl er niet meer gemeten wordt.
 ## Zonder meetpunt
 Beheer kan een lampje ook met de hand zetten in `data/storingen.json` (via GitHub, Bestand bewerken):
 ```json
-{ "stations": { "zsdms": { "niveau": "storing", "melding": "Certificaat verlopen, leverancier is bezig", "sinds": "2026-12-08" } } }
+{ "stations": { "rxe": { "niveau": "storing", "melding": "Certificaat verlopen, leverancier is bezig", "sinds": "2026-12-08" } } }
 ```
 Niveaus: `ok`, `letop`, `storing`. Haal de regel weg als het weer werkt.

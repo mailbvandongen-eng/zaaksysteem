@@ -5,6 +5,10 @@ const changelog = [
     {
         datum: "2026-12-08",
         wijzigingen: [
+            "Keten opnieuw ingedeeld naar de vier vragen: aanvullen, vragen, aanvragen, inzien of toevoegen. Plus Antwoord (post naar de inwoner) en BRP-gegevens",
+            "Nieuwe wissel: is het zaaktype aangesloten? Ja: Dyanix naar Rx.Enterprise en notificatie per e-mail. Nee: Kofax naar Corsa en een brief",
+            "DDS als bron van BRP-gegevens voor Centric BZ, Suite4SD, Rx.Enterprise en SIMform, met uitleg over de testomgeving (familie Duck)",
+            "Lampjes zijn nu een check: beheer en keyusers lopen een lijn na met Ja of Nee; bij Nee staan de mogelijke oorzaken erbij",
             "Nieuwe pagina Keten: de hele keten als spoorbaan met vier lijnen (Sociaal domein, Burgerzaken, Papier en KCC)",
             "Elk station heeft een lampje: groen werkt, oranje let op, rood storing, grijs niet gemeten",
             "DigiD, eHerkenning, e-loket (SIMform), eDiensten, website en afspraken worden elk kwartier gecontroleerd, ook op certificaten die bijna verlopen",

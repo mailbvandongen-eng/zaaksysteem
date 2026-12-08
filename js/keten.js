@@ -9,6 +9,7 @@
     };
     const CACHE_SLEUTEL = 'kt-bronnen';
     const LIJN_SLEUTEL = 'kt-lijn';
+    const CHECK_SLEUTEL = 'kt-checks';
     const VERVERS_MS = 5 * 60 * 1000;
 
     const RIJ_H = 72;
@@ -21,9 +22,15 @@
         telefoon: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
         speel: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.996 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
         links: '<path d="m15 18-6-6 6-6"/>',
+        nalopen: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+        wissel: '<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>',
+        aan: '<circle cx="15" cy="12" r="3"/><rect width="20" height="14" x="2" y="5" rx="7"/>',
+        uit: '<circle cx="9" cy="12" r="3"/><rect width="20" height="14" x="2" y="5" rx="7"/>',
+        ja: '<path d="M20 6 9 17l-5-5"/>',
+        nee: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
         rechts: '<path d="m9 18 6-6-6-6"/>'
     };
-    const tokenIcoon = lijn => lijn.id === 'papier' ? ICOON.papier : lijn.id === 'kcc' ? ICOON.telefoon : ICOON.trein;
+    const tokenIcoon = lijn => ({ aanvullen: ICOON.papier, antwoord: ICOON.papier, vragen: ICOON.telefoon })[lijn.id] || ICOON.trein;
 
     const STATIONS = KETEN_STATIONS;
     const LIJNEN = KETEN_LIJNEN;
@@ -39,7 +46,8 @@
         opgehaald: null,
         lampjes: {},
         lijn: null,
-        rit: {} // lijnId → { rit: index, stap: index }
+        rit: {}, // lijnId → { rit: index, stap: index } of { nalopen: true, stap, nee: bool, klaar: bool }
+        checks: {}
     };
 
     const $ = id => document.getElementById(id);
@@ -53,6 +61,20 @@
         const u = Math.round(min / 60);
         if (u < 48) return u + ' uur geleden';
         return Math.round(u / 24) + ' dagen geleden';
+    }
+
+    // ---------- Eigen checks (op dit toestel) ----------
+    function laadChecks() {
+        try { staat.checks = JSON.parse(localStorage.getItem(CHECK_SLEUTEL) || '{}') || {}; } catch (e) { staat.checks = {}; }
+    }
+    function zetCheck(id, uitkomst) {
+        staat.checks[id] = { uitkomst, tijd: new Date().toISOString() };
+        try { localStorage.setItem(CHECK_SLEUTEL, JSON.stringify(staat.checks)); } catch (e) { /* */ }
+    }
+    function wisChecks() {
+        staat.checks = {};
+        try { localStorage.removeItem(CHECK_SLEUTEL); } catch (e) { /* */ }
+        teken();
     }
 
     // ---------- Gegevens ophalen ----------
@@ -78,7 +100,8 @@
 
     // ---------- Tekenen ----------
     function teken() {
-        staat.lampjes = bepaalLampjes(STATIONS, staat.bronnen, new Date());
+        staat.lampjes = bepaalLampjes(STATIONS, Object.assign({}, staat.bronnen, { checks: staat.checks }), new Date());
+        staat.hinder = hinderOveral(LIJNEN, staat.lampjes);
         tekenKop();
         tekenTabs();
         tekenLijnen();
@@ -89,17 +112,17 @@
     function tekenKop() {
         const { telling, problemen } = samenvatting(STATIONS, staat.lampjes);
         const sein = $('kt-sein');
-        let niveau = 'onbekend', titel = 'Nog geen metingen';
+        let niveau = 'onbekend', titel = 'Nog niets nagelopen';
         if (telling.storing) { niveau = 'storing'; titel = telling.storing === 1 ? 'Storing op 1 station' : 'Storing op ' + telling.storing + ' stations'; }
         else if (telling.letop) { niveau = 'letop'; titel = telling.letop === 1 ? '1 station vraagt aandacht' : telling.letop + ' stations vragen aandacht'; }
         else if (telling.ok) { niveau = 'ok'; titel = 'Alle gemeten stations werken'; }
-        if (staat.laadFout) { niveau = 'onbekend'; titel = 'Lampjes konden niet worden geladen'; }
+        if (staat.laadFout && !telling.storing && !telling.letop) { niveau = 'onbekend'; titel = 'Metingen konden niet worden geladen'; }
         sein.className = 'kt-sein ' + niveau;
         $('kt-status-titel').textContent = titel;
 
         $('kt-tellers').innerHTML = [
             ['ok', telling.ok, 'werken'], ['letop', telling.letop, 'let op'],
-            ['storing', telling.storing, 'storing'], ['onbekend', telling.onbekend, 'niet gemeten']
+            ['storing', telling.storing, 'storing'], ['onbekend', telling.onbekend, 'nog niet nagelopen']
         ].map(([k, n, t]) => `<span><i class="kt-lamp ${k}"></i>${n} ${t}</span>`).join('');
 
         $('kt-problemen').innerHTML = problemen.map(p => `
@@ -112,7 +135,9 @@
         let t = '';
         if (auto && auto.gecontroleerd) t = 'Gecontroleerd om ' + tijd(auto.gecontroleerd) + ' (' + geleden(auto.gecontroleerd) + ')';
         if (staat.uitCache) t = 'Laatst bekende stand. ' + t;
-        $('kt-tijd').textContent = t;
+        const aantalChecks = Object.keys(staat.checks).length;
+        $('kt-tijd').innerHTML = esc(t) + (aantalChecks ? ` <button class="kt-wis" id="kt-wis">Mijn checks wissen (${aantalChecks})</button>` : '');
+        if (aantalChecks) $('kt-wis').addEventListener('click', wisChecks);
     }
 
     function ergsteOpLijn(lijn) {
@@ -167,7 +192,8 @@
     }
 
     function tekenLijn(lijn) {
-        const hinder = hinderOpLijn(lijn, staat.lampjes);
+        const hinderLijn = hinderOpLijn(lijn, staat.lampjes);
+        const hinder = staat.hinder;
         const knoop = Object.fromEntries(lijn.knopen.map(k => [k.s, k]));
         const maxT = Math.max(...lijn.knopen.map(k => k.t));
         const maxR = Math.max(...lijn.knopen.map(k => k.r));
@@ -183,16 +209,17 @@
         sectie.setAttribute('aria-labelledby', 'tab-' + lijn.id);
         sectie.style.setProperty('--lijn', lijn.kleur);
         sectie.innerHTML = `
-            <div class="kt-lijn-kop"><h3>${esc(lijn.naam)}</h3></div>
-            <div class="kt-ritten">${lijn.ritten.map((r, i) =>
+            <div class="kt-lijn-kop"><h3>${esc(lijn.naam)}</h3><span class="kt-vraag">${esc(lijn.vraag || '')}</span></div>
+            <div class="kt-ritten">${checkStations(lijn).length ? `<button class="kt-rit-knop nalopen" data-nalopen="1"><svg viewBox="0 0 24 24">${ICOON.nalopen}</svg>Nalopen</button>` : ''}${lijn.ritten.map((r, i) =>
                 `<button class="kt-rit-knop" data-rit="${i}"><svg viewBox="0 0 24 24">${ICOON.speel}</svg>${esc(r.naam)}</button>`).join('')}</div>
             <div class="kt-baan" style="--inspring:${inspring}px"></div>
-            <div class="kt-uitleg" hidden aria-live="polite"></div>`;
+            <div class="kt-uitleg" hidden aria-live="polite"></div>
+            ${lijn.opmerking === 'dds' ? testomgeving() : ''}`;
         const baan = sectie.querySelector('.kt-baan');
 
         const svg = el('svg', { class: 'kt-sporen', width: inspring, height: (maxR + 1) * RIJ_H, 'aria-hidden': 'true' }, baan);
         for (const [a, b] of lijn.verbindingen) {
-            const gestremd = hinder.has(b) || (staat.lampjes[a] && staat.lampjes[a].niveau === 'storing');
+            const gestremd = hinderLijn.has(b) || (staat.lampjes[a] && staat.lampjes[a].niveau === 'storing');
             el('path', { class: 'kt-spoor' + (gestremd ? ' gestremd' : ''), d: spoorPad(knoop[a], knoop[b], uitgaand[a] > 1), 'data-van': a, 'data-naar': b }, svg);
         }
         for (const k of lijn.knopen) tekenStip(svg, k);
@@ -207,7 +234,7 @@
             const knop = document.createElement('button');
             knop.className = 'kt-rij';
             knop.dataset.station = k.s;
-            const lampTekst = l.niveau === 'geen' ? '' : ', ' + ({ ok: 'werkt', letop: 'let op', storing: 'storing', onbekend: 'niet gemeten' }[l.niveau] || '');
+            const lampTekst = l.niveau === 'geen' ? '' : ', ' + ({ ok: 'werkt', letop: 'let op', storing: 'storing', onbekend: 'nog niet nagelopen' }[l.niveau] || '');
             knop.setAttribute('aria-label', st.naam + lampTekst);
             knop.innerHTML = `<span class="naam">${esc(st.naam)}</span>${delen ? `<span class="sub">${esc(delen)}</span>` : ''}${melding}`;
             knop.addEventListener('click', () => openPaneel(k.s, lijn.id));
@@ -221,10 +248,15 @@
         baan.appendChild(token);
 
         sectie.querySelectorAll('.kt-rit-knop').forEach(b => b.addEventListener('click', () => {
-            const i = Number(b.dataset.rit);
             const huidig = staat.rit[lijn.id];
-            if (huidig && huidig.rit === i) { stopRit(lijn); return; }
-            staat.rit[lijn.id] = { rit: i, stap: 0 };
+            if (b.dataset.nalopen) {
+                if (huidig && huidig.nalopen) { stopRit(lijn); return; }
+                staat.rit[lijn.id] = { nalopen: true, stap: 0 };
+            } else {
+                const i = Number(b.dataset.rit);
+                if (huidig && !huidig.nalopen && huidig.rit === i) { stopRit(lijn); return; }
+                staat.rit[lijn.id] = { rit: i, stap: 0 };
+            }
             toonRit(lijn);
         }));
         return sectie;
@@ -235,9 +267,15 @@
         const l = staat.lampjes[k.s] || {};
         const x = spoorX(k.t), y = k.r * RIJ_H + RIJ_H / 2;
         const g = el('g', { 'data-station': k.s }, svg);
-        if (l.niveau === 'geen') {
+        if (l.niveau === 'geen' && st.type !== 'wissel') {
             el('circle', { cx: x, cy: y, r: 7, class: 'kt-stip-kanaal' }, g);
             el('circle', { cx: x, cy: y, r: 3, fill: '#fff' }, g);
+            return;
+        }
+        if (st.type === 'wissel') {
+            el('rect', { x: x - 11, y: y - 11, width: 22, height: 22, rx: 6, class: 'kt-stip-rand wissel' + (isOverstap(k.s) ? ' overstap' : '') }, g);
+            const ic = el('g', { transform: `translate(${x - 7} ${y - 7}) scale(.58)`, class: 'kt-wissel-icoon' }, g);
+            ic.innerHTML = ICOON.wissel;
             return;
         }
         const lamp = 'lamp-' + (l.niveau || 'onbekend');
@@ -252,31 +290,59 @@
         }
     }
 
-    // ---------- Meerijden ----------
-    function toonRit(lijn) {
-        const sectie = $('lijn-' + lijn.id);
-        const r = staat.rit[lijn.id];
-        if (!sectie || !r) return;
-        const rit = lijn.ritten[r.rit];
-        const [stationId, tekst] = rit.stops[r.stap];
-        const k = lijn.knopen.find(x => x.s === stationId);
-        const inRit = new Set(rit.stops.map(s => s[0]));
+    // ---------- Meerijden en nalopen ----------
+    function checkStations(lijn) {
+        return lijn.knopen.slice().sort((x, y) => x.r - y.r).map(k => k.s).filter(id => STATIONS[id].check);
+    }
 
-        sectie.querySelectorAll('.kt-rit-knop').forEach(b => b.classList.toggle('actief', Number(b.dataset.rit) === r.rit));
+    function testomgeving() {
+        return `<div class="kt-test">
+            <h4>Testomgeving Burgerzaken</h4>
+            <p>Burgerzaken-test levert gegevens aan de BRP, en dus aan DDS. Wat gebeurt er als je de familie Duck weggooit?</p>
+            <div class="kt-test-rij"><svg viewBox="0 0 24 24" class="aan">${ICOON.aan}</svg>
+                <div><strong>Koppeling test-DDS aan</strong>DDS maakt alle gekoppelde testdatabases leeg waar de Ducks in staan.</div></div>
+            <div class="kt-test-rij"><svg viewBox="0 0 24 24" class="uit">${ICOON.uit}</svg>
+                <div><strong>Koppeling test-DDS uit</strong>De andere testsystemen blijven onaangeroerd.</div></div>
+        </div>`;
+    }
+
+    function oorzakenLijst(st) {
+        return `<ol class="kt-oorzaken">${st.check.oorzaken.map((o, i) => `<li><b>${'ABCDE'[i]}</b>${esc(o)}</li>`).join('')}</ol>`;
+    }
+
+    function plaatsToken(sectie, lijn, stationId, inRit) {
+        const k = lijn.knopen.find(x => x.s === stationId);
         sectie.querySelectorAll('.kt-rij').forEach(b => {
             b.classList.toggle('gedimd', !inRit.has(b.dataset.station));
             b.classList.toggle('actief', b.dataset.station === stationId);
         });
-        sectie.querySelectorAll('.kt-sporen g').forEach(g => { g.style.opacity = inRit.has(g.dataset.station) ? '' : '.3'; });
+        sectie.querySelectorAll('.kt-sporen > g').forEach(g => { g.style.opacity = inRit.has(g.dataset.station) ? '' : '.3'; });
         sectie.querySelectorAll('.kt-spoor').forEach(p => { p.style.opacity = inRit.has(p.dataset.van) && inRit.has(p.dataset.naar) ? '' : '.2'; });
-
         const token = sectie.querySelector('.kt-token');
         token.hidden = false;
         token.style.transform = `translate(${spoorX(k.t)}px, ${k.r * RIJ_H + RIJ_H / 2}px)`;
+        const rij = sectie.querySelector(`.kt-rij[data-station="${stationId}"]`);
+        if (rij && rij.scrollIntoView) {
+            const box = rij.getBoundingClientRect();
+            if (box.top < 110 || box.bottom > window.innerHeight - 230)
+                rij.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+    }
 
+    function toonRit(lijn) {
+        const sectie = $('lijn-' + lijn.id);
+        const r = staat.rit[lijn.id];
+        if (!sectie || !r) return;
         const uitleg = sectie.querySelector('.kt-uitleg');
-        const laatste = r.stap === rit.stops.length - 1;
         uitleg.hidden = false;
+        sectie.querySelectorAll('.kt-rit-knop').forEach(b => b.classList.toggle('actief',
+            r.nalopen ? !!b.dataset.nalopen : (!b.dataset.nalopen && Number(b.dataset.rit) === r.rit)));
+        if (r.nalopen) return toonNalopen(lijn, sectie, r, uitleg);
+
+        const rit = lijn.ritten[r.rit];
+        const [stationId, tekst] = rit.stops[r.stap];
+        plaatsToken(sectie, lijn, stationId, new Set(rit.stops.map(x => x[0])));
+        const laatste = r.stap === rit.stops.length - 1;
         uitleg.innerHTML = `
             <div class="stap">${esc(rit.naam)} · stap ${r.stap + 1} van ${rit.stops.length}</div>
             <p><strong>${esc(STATIONS[stationId].naam)}.</strong> ${esc(tekst)}</p>
@@ -289,11 +355,61 @@
             if (laatste) { stopRit(lijn); return; }
             r.stap++; toonRit(lijn);
         });
-        const rij = sectie.querySelector(`.kt-rij[data-station="${stationId}"]`);
-        if (rij && rij.scrollIntoView && r.stap > 0) {
-            const box = rij.getBoundingClientRect();
-            if (box.top < 110 || box.bottom > window.innerHeight - 160) rij.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
+    function toonNalopen(lijn, sectie, r, uitleg) {
+        const lijst = checkStations(lijn);
+        if (r.klaar) {
+            const uitkomst = lijst.map(id => staat.lampjes[id] && staat.lampjes[id].niveau);
+            const goed = uitkomst.filter(n => n === 'ok').length;
+            const fout = lijst.filter((id, i) => uitkomst[i] === 'storing');
+            sectie.querySelectorAll('.kt-rij').forEach(b => b.classList.remove('gedimd', 'actief'));
+            sectie.querySelectorAll('.kt-sporen > g, .kt-spoor').forEach(e => { e.style.opacity = ''; });
+            sectie.querySelector('.kt-token').hidden = true;
+            uitleg.innerHTML = `
+                <div class="stap">Nalopen · klaar</div>
+                <p class="kt-uitslag"><span><i class="kt-lamp ok"></i>${goed} werkt</span><span><i class="kt-lamp storing"></i>${fout.length} werkt niet</span></p>
+                ${fout.length ? `<p>Werkt niet: ${fout.map(id => `<button class="kt-link" data-station="${id}">${esc(STATIONS[id].naam)}</button>`).join(', ')}</p>` : ''}
+                <div class="knoppen"><button class="opnieuw">Opnieuw</button><button class="volgende">Sluiten</button></div>`;
+            uitleg.querySelectorAll('.kt-link').forEach(b => b.addEventListener('click', () => openPaneel(b.dataset.station, lijn.id)));
+            uitleg.querySelector('.opnieuw').addEventListener('click', () => { staat.rit[lijn.id] = { nalopen: true, stap: 0 }; toonRit(lijn); });
+            uitleg.querySelector('.volgende').addEventListener('click', () => stopRit(lijn));
+            return;
         }
+        const id = lijst[r.stap];
+        const st = STATIONS[id];
+        plaatsToken(sectie, lijn, id, new Set(lijst));
+        const volgende = () => { if (r.stap === lijst.length - 1) r.klaar = true; else r.stap++; r.nee = false; toonRit(lijn); };
+        const meting = staat.lampjes[id] && staat.lampjes[id].bron === 'automatisch' && staat.lampjes[id].niveau !== 'ok'
+            ? `<p class="kt-meting">Automatische meting: ${esc(staat.lampjes[id].melding)}</p>` : '';
+        uitleg.innerHTML = `
+            <div class="stap">Nalopen · ${r.stap + 1} van ${lijst.length} · ${esc(st.naam)}</div>
+            <p class="kt-checkvraag">${esc(st.check.vraag)}</p>
+            <p class="kt-test-tekst">${esc(st.check.test)}</p>
+            ${meting}
+            ${r.nee ? `<p class="kt-oorzaak-kop">Waarschijnlijk A of B:</p>${oorzakenLijst(st)}
+                <div class="knoppen"><button class="vorige" aria-label="Vorige"><svg viewBox="0 0 24 24">${ICOON.links}</svg></button>
+                <button class="volgende">${r.stap === lijst.length - 1 ? 'Klaar' : 'Volgende station'}</button></div>`
+            : `<div class="knoppen">
+                <button class="vorige" aria-label="Vorige" ${r.stap === 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24">${ICOON.links}</svg></button>
+                <button class="kt-nee"><svg viewBox="0 0 24 24">${ICOON.nee}</svg>Nee</button>
+                <button class="kt-ja"><svg viewBox="0 0 24 24">${ICOON.ja}</svg>Ja, werkt</button></div>`}`;
+        uitleg.querySelector('.vorige').addEventListener('click', () => {
+            if (r.nee) r.nee = false; else if (r.stap > 0) r.stap--;
+            toonRit(lijn);
+        });
+        if (r.nee) uitleg.querySelector('.volgende').addEventListener('click', volgende);
+        else {
+            uitleg.querySelector('.kt-ja').addEventListener('click', () => { zetCheck(id, 'ja'); herteken(); volgende(); });
+            uitleg.querySelector('.kt-nee').addEventListener('click', () => { zetCheck(id, 'nee'); r.nee = true; herteken(); toonRit(lijn); });
+        }
+    }
+
+    // Lampjes bijwerken zonder de lopende rit of het nalopen kwijt te raken.
+    function herteken() {
+        const y = window.scrollY;
+        teken();
+        window.scrollTo(0, y);
     }
 
     function stopRit(lijn) {
@@ -301,7 +417,7 @@
         const sectie = $('lijn-' + lijn.id);
         sectie.querySelectorAll('.kt-rit-knop').forEach(b => b.classList.remove('actief'));
         sectie.querySelectorAll('.kt-rij').forEach(b => b.classList.remove('gedimd', 'actief'));
-        sectie.querySelectorAll('.kt-sporen g, .kt-spoor').forEach(e => { e.style.opacity = ''; });
+        sectie.querySelectorAll('.kt-sporen > g, .kt-spoor').forEach(e => { e.style.opacity = ''; });
         sectie.querySelector('.kt-token').hidden = true;
         sectie.querySelector('.kt-uitleg').hidden = true;
     }
@@ -331,25 +447,39 @@
         const lijn = LIJNEN.find(x => x.id === lijnId) || LIJNEN.find(x => x.knopen.some(k => k.s === id));
         paneel.style.setProperty('--lijn', lijn ? lijn.kleur : 'var(--primary)');
 
-        const typeNaam = { systeem: 'Systeem', koppeling: 'Koppeling', kanaal: 'Kanaal', scanner: 'Scanner', mens: 'Werkplek' }[st.type] || '';
+        const typeNaam = { systeem: 'Systeem', koppeling: 'Koppeling', kanaal: 'Kanaal', scanner: 'Scanner', mens: 'Werkplek', wissel: 'Wissel' }[st.type] || '';
         const lijnTags = LIJNEN.filter(x => x.knopen.some(k => k.s === id))
             .map(x => `<span class="tag lijn" style="background:${x.kleur}">${esc(x.naam)}</span>`).join('');
 
         let lampblok = '';
         if (l.niveau !== 'geen') {
-            const titel = { ok: 'Werkt', letop: 'Let op', storing: 'Storing', onbekend: 'Niet gemeten' }[l.niveau] || 'Niet gemeten';
+            const titel = { ok: 'Werkt', letop: 'Let op', storing: 'Werkt niet', onbekend: 'Nog niet nagelopen' }[l.niveau] || 'Nog niet nagelopen';
             let bron = '';
             if (l.bron === 'beheer') bron = 'Melding van beheer' + (l.sinds ? ', sinds ' + datum(l.sinds) : '');
-            else if (l.bron === 'automatisch' && l.gecontroleerd) bron = 'Automatische controle om ' + tijd(l.gecontroleerd);
+            else if (l.bron === 'check') bron = 'Zelf gecheckt om ' + tijd(l.check.tijd);
+            else if (l.bron === 'automatisch' && l.gecontroleerd) bron = 'Automatische meting om ' + tijd(l.gecontroleerd);
             else if (l.bron === 'intern' && l.gecontroleerd) bron = 'Meetpunt gemeente om ' + tijd(l.gecontroleerd);
-            const toonMelding = l.melding && l.melding !== titel;
+            const toonMelding = l.melding && l.melding !== titel && l.bron !== 'check';
             lampblok = `<div class="lampblok"><span class="kt-sein ${l.niveau || 'onbekend'}"></span>
                 <div><strong>${titel}</strong>${toonMelding ? esc(l.melding) : ''}${bron ? `<br><small>${esc(bron)}</small>` : ''}</div></div>`;
         }
 
-        const hinderVan = LIJNEN.filter(x => x.knopen.some(k => k.s === id) && hinderOpLijn(x, staat.lampjes).has(id));
-        const hinderTekst = hinderVan.length && l.niveau !== 'storing'
-            ? `<p class="wat"><strong>Let op:</strong> eerder op de lijn ${esc(hinderVan.map(x => x.naam).join(' en '))} is een storing. Daardoor komt hier misschien niets aan.</p>` : '';
+        const hinderTekst = staat.hinder && staat.hinder.has(id) && l.niveau !== 'storing'
+            ? '<p class="wat"><strong>Let op:</strong> een station vóór dit station werkt niet. Daardoor komt hier misschien niets aan.</p>' : '';
+
+        let checkblok = '';
+        if (st.check) {
+            checkblok = `<div class="kt-check">
+                <p class="kt-checkvraag">${esc(st.check.vraag)}</p>
+                <p class="kt-test-tekst">${esc(st.check.test)}</p>
+                <div class="knoppen"><button class="kt-nee" data-uitkomst="nee"><svg viewBox="0 0 24 24">${ICOON.nee}</svg>Nee</button>
+                    <button class="kt-ja" data-uitkomst="ja"><svg viewBox="0 0 24 24">${ICOON.ja}</svg>Ja, werkt</button></div>
+                <p class="kt-oorzaak-kop">Werkt het niet? Waarschijnlijk A of B:</p>
+                ${oorzakenLijst(st)}
+            </div>`;
+        }
+        const wisselblok = st.wissel ? `<dl class="kt-wissel">${st.wissel.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : '';
+        const extra = st.extra ? `<p class="wat kt-extra">${esc(st.extra)}</p>` : '';
 
         const m = l.meting;
         let meting = '';
@@ -360,17 +490,24 @@
             if (typeof m.ms === 'number') regels.push(['Reactietijd', (m.ms / 1000).toFixed(1).replace('.', ',') + ' seconde']);
             if (m.certTot) regels.push(['Certificaat', 'geldig tot ' + datum(m.certTot) + (typeof m.certDagen === 'number' ? ' (' + m.certDagen + ' dagen)' : '')]);
             if (m.certUitgever) regels.push(['Uitgever', esc(m.certUitgever)]);
-            meting = `<dl>${regels.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+            meting = `<h4 class="kt-kopje">Automatische meting</h4><dl>${regels.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
         }
 
         $('kt-paneel-inhoud').innerHTML = `
             <h3 id="kt-paneel-naam">${esc(st.naam)}</h3>
             ${st.leverancier ? `<div class="lev">${esc(st.leverancier)}</div>` : ''}
-            <div class="tags">${typeNaam ? `<span class="tag">${typeNaam}</span>` : ''}${isOverstap(id) ? '<span class="tag">Overstap</span>' : ''}${lijnTags}${st.teBevestigen ? '<span class="tag bevestigen">Plek in de keten nog bevestigen</span>' : ''}</div>
+            <div class="tags">${typeNaam ? `<span class="tag">${typeNaam}</span>` : ''}${isOverstap(id) ? '<span class="tag">Overstap</span>' : ''}${lijnTags}</div>
             ${lampblok}
             ${hinderTekst}
             <p class="wat">${esc(st.wat)}</p>
+            ${wisselblok}
+            ${extra}
+            ${checkblok}
             ${meting}`;
+        $('kt-paneel-inhoud').querySelectorAll('.kt-check button').forEach(b => b.addEventListener('click', () => {
+            zetCheck(id, b.dataset.uitkomst);
+            herteken();
+        }));
     }
 
     // ---------- Start ----------
@@ -380,6 +517,7 @@
         try { bewaard = localStorage.getItem(LIJN_SLEUTEL); } catch (e) { /* */ }
         staat.lijn = [uitHash, bewaard].find(x => LIJNEN.some(l => l.id === x)) || LIJNEN[0].id;
 
+        laadChecks();
         $('kt-sluit').addEventListener('click', sluitPaneel);
         $('kt-achtergrond').addEventListener('click', sluitPaneel);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('kt-paneel').hidden) sluitPaneel(); });

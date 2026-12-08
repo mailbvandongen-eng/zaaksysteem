@@ -41,14 +41,34 @@ test('automatisch gecontroleerde stations hebben een https-adres; andere niet', 
     for (const [id, st] of Object.entries(S)) {
         if (st.controle === 'auto') assert.match(st.url, /^https:\/\//, id);
         else assert.equal(st.url, undefined, id + ': intern adres hoort niet in de openbare site');
-        assert.ok(['auto', 'intern', 'handmatig', 'geen'].includes(st.controle), id);
+        assert.ok(['auto', 'check', 'geen'].includes(st.controle), id);
+        if (st.controle !== 'geen') {
+            assert.ok(st.check && st.check.vraag && st.check.test, id + ': check met vraag en test');
+            assert.ok(st.check.oorzaken.length >= 2, id + ': oorzaak A en B');
+        }
     }
 });
 
-test('alle stations die Bob noemde staan erin', () => {
+test('alle stations die Bob noemde staan erin, en wat buiten beschouwing blijft niet', () => {
     const namen = Object.values(S).map(s => s.naam + ' ' + (s.leverancier || '')).join(' | ');
-    for (const n of ['DigiD', 'Logius', 'DDS', 'eDiensten Burgerzaken', 'SIMform', 'PIP', 'Rx.Enterprise', 'Suite4Sociaal Domein', 'Centric Burgerzaken', 'Dyanix', 'Kofax', 'Corsa'])
+    for (const n of ['DigiD', 'Logius', 'BRP', 'GBA-V', 'DDS', 'Centric eDiensten', 'SIMform', 'Centrale PIP', 'Rx.Enterprise', 'Rx.Front', 'Suite4SD', 'Centric Burgerzaken', 'Dyanix', 'Kofax', 'Corsa', 'Team Registratie', 'Notificatie per e-mail'])
         assert.ok(namen.includes(n), n);
+    for (const n of ['Key2', 'Mission', 'Stratech', 'JVS', 'DiVault', 'Belasting'])
+        assert.ok(!namen.includes(n), n + ' hoort er niet in');
+});
+
+test('de vier vragen zijn de eerste vier lijnen; DDS voedt precies vier systemen', () => {
+    assert.deepEqual(L.slice(0, 4).map(l => l.vraag), ['Ik wil iets aanvullen', 'Ik wil iets vragen', 'Ik wil iets aanvragen', 'Ik wil iets inzien of toevoegen']);
+    const brp = L.find(l => l.id === 'brpstroom');
+    assert.deepEqual(brp.verbindingen.filter(([a]) => a === 'dds').map(([, b]) => b).sort(), ['centricbz', 'rxe', 'simform', 'suite4sd']);
+});
+
+test('wissel aangesloten: Dyanix → Rx.E, Kofax → Corsa, mail of brief', () => {
+    const aanv = L.find(l => l.id === 'aanvullen').verbindingen.map(v => v.join('>'));
+    for (const v of ['aangesloten>dyanix', 'dyanix>rxe', 'aangesloten>kofax', 'kofax>corsa']) assert.ok(aanv.includes(v), v);
+    const antw = L.find(l => l.id === 'antwoord').verbindingen.map(v => v.join('>'));
+    for (const v of ['aangesloten>rxe', 'rxe>mail', 'aangesloten>brief']) assert.ok(antw.includes(v), v);
+    assert.match(S.aangesloten.wissel.map(w => w.join(' ')).join(' '), /10 producten.*balieprocessen/);
 });
 
 test('beoordeelMeting: kleuren', () => {
@@ -81,6 +101,7 @@ test('bepaalLampjes: voorrang beheer > intern > automatisch, en oude meting word
     assert.equal(l.website.niveau, 'letop');
     assert.equal(l.rxe.niveau, 'storing'); assert.equal(l.rxe.bron, 'intern');
     assert.equal(l.suite4sd.niveau, 'onbekend');
+    assert.match(l.suite4sd.melding, /niet nagelopen/);
     assert.equal(l.inwoner.niveau, 'geen');
     const oud = K.bepaalLampjes(S, { auto: { ...auto, gecontroleerd: '2026-12-08T08:00:00Z' } }, nu);
     assert.equal(oud.digid.niveau, 'onbekend');
@@ -93,13 +114,36 @@ test('onbekend niveau in storingen.json wordt genegeerd', () => {
 });
 
 test('hinder: alles na een storing op de lijn, niet ervoor en niet op een zijtak', () => {
-    const papier = L.find(l => l.id === 'papier');
+    const aanv = L.find(l => l.id === 'aanvullen');
     const l = K.bepaalLampjes(S, { handmatig: { stations: { kofax: { niveau: 'storing' } } } }, new Date());
-    const h = K.hinderOpLijn(papier, l);
-    assert.deepEqual([...h].sort(), ['corsa']);
-    const sd = L.find(x => x.id === 'sd');
-    const l2 = K.bepaalLampjes(S, { handmatig: { stations: { rxe: { niveau: 'storing' } } } }, new Date());
-    assert.deepEqual([...K.hinderOpLijn(sd, l2)].sort(), ['enableu', 'pip', 'suite4sd', 'zsdms']);
+    assert.deepEqual([...K.hinderOpLijn(aanv, l)].sort(), ['corsa']);
+    const aanvr = L.find(x => x.id === 'aanvragen');
+    const l2 = K.bepaalLampjes(S, { handmatig: { stations: { brp: { niveau: 'storing' } } } }, new Date());
+    assert.ok(K.hinderOpLijn(aanvr, l2).has('simform'));
+    assert.ok(!K.hinderOpLijn(aanvr, l2).has('digid'));
+});
+
+test('DDS valt uit → hinder bij alle gevoede systemen, op elke lijn', () => {
+    const l = K.bepaalLampjes(S, { checks: { dds: { uitkomst: 'nee', tijd: new Date().toISOString() } } }, new Date());
+    assert.equal(l.dds.niveau, 'storing');
+    const h = K.hinderOveral(L, l);
+    for (const id of ['centricbz', 'suite4sd', 'rxe', 'simform']) assert.ok(h.has(id), id);
+});
+
+test('eigen check: ja = groen, nee = rood, ouder dan een dag telt niet, meting die erger is wint', () => {
+    const nu = new Date('2026-12-08T12:00:00Z');
+    const vers = '2026-12-08T11:00:00Z', oud = '2026-12-06T11:00:00Z';
+    let l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers }, corsa: { uitkomst: 'nee', tijd: vers }, kofax: { uitkomst: 'ja', tijd: oud } } }, nu);
+    assert.equal(l.rxe.niveau, 'ok'); assert.equal(l.rxe.bron, 'check');
+    assert.equal(l.corsa.niveau, 'storing');
+    assert.equal(l.kofax.niveau, 'onbekend'); assert.match(l.kofax.melding, /ouder dan een dag/);
+    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: { website: { http: 200, certDagen: 12 } } };
+    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'ja', tijd: vers } } }, nu);
+    assert.equal(l.website.niveau, 'letop', 'certificaat bijna verlopen blijft zichtbaar');
+    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'nee', tijd: vers } } }, nu);
+    assert.equal(l.website.niveau, 'storing');
+    l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers } }, handmatig: { stations: { rxe: { niveau: 'storing', melding: 'onderhoud' } } } }, nu);
+    assert.equal(l.rxe.niveau, 'storing', 'melding van beheer gaat voor');
 });
 
 test('samenvatting telt en zet storingen bovenaan', () => {

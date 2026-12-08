@@ -57,100 +57,121 @@ try {
         await page.goto(basis + 'keten.html');
         await page.waitForSelector('.kt-tellers span');
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Gecontroleerd'));
-        const titel = await page.textContent('#kt-status-titel');
-        assert.match(titel, /aandacht/, 'certificaten die bijna verlopen → let op');
-        assert.equal(await page.locator('.kt-probleem').count(), 2);
+        assert.match(await page.textContent('#kt-status-titel'), /1 station vraagt aandacht/, 'certificaat website bijna verlopen');
+        assert.deepEqual(await page.$$eval('.kt-tab', t => t.map(x => x.textContent.trim())), ['Aanvullen', 'Vragen', 'Aanvragen', 'Inzien of toevoegen', 'Antwoord', 'BRP-gegevens']);
         await geenOverloop(page);
         await page.screenshot({ path: `${uit}/iphone-${schema}-boven.png` });
-        await page.screenshot({ path: `${uit}/iphone-${schema}-heel.png`, fullPage: true });
-
-        await page.click('#tab-papier');
-        assert.ok(await page.isVisible('#lijn-papier') && !(await page.isVisible('#lijn-sd')));
-        assert.ok(await page.isHidden('#lijn-papier .kt-token'), 'geen papiertje zonder rit');
-        await page.locator('#lijn-papier').scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${uit}/iphone-${schema}-papier.png`, fullPage: true });
-
+        await page.locator('#lijn-aanvullen').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${uit}/iphone-${schema}-aanvullen.png` });
+        await page.click('#tab-aanvragen');
+        await page.locator('#lijn-aanvragen').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${uit}/iphone-${schema}-aanvragen.png`, fullPage: true });
+        await page.click('#tab-brpstroom');
+        assert.ok(await page.isVisible('#lijn-brpstroom .kt-test'), 'testomgeving zichtbaar');
+        await page.screenshot({ path: `${uit}/iphone-${schema}-brp.png`, fullPage: true });
         for (const sel of ['.kt-tab', '.kt-rit-knop', '.kt-rij', '.kt-probleem', 'nav a']) {
             const h = await page.locator(sel + ':visible').first().evaluate(e => e.getBoundingClientRect().height);
             assert.ok(h >= 44, `${sel} is ${h}px hoog`);
         }
-        ok(`iPhone ${schema}: laden, samenvatting, tabs, knoppen ≥44px, geen zijwaarts scrollen`);
+        ok(`iPhone ${schema}: zes lijnen, samenvatting, testomgeving, knoppen ≥44px, geen zijwaarts scrollen`);
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
 
-    // Route: meerijden met het papiertje, detailpaneel, opgeslagen lijn, oude cache
+    // Nalopen: Ja/Nee per station, oorzaken, samenvatting, onthouden, wissen
     {
-        rawUit = false;
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: 'light' });
-        await page.goto(basis + 'keten.html#papier');
+        await page.goto(basis + 'keten.html#aanvullen');
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Gecontroleerd'));
-        assert.ok(await page.isVisible('#lijn-papier'), 'hash kiest lijn');
-        await page.click('#lijn-papier .kt-rit-knop >> nth=0');
-        const uitleg = page.locator('#lijn-papier .kt-uitleg');
-        assert.match(await uitleg.textContent(), /stap 1 van 4/);
-        assert.ok(await page.isVisible('#lijn-papier .kt-token'));
-        await uitleg.locator('.volgende').click();
-        assert.match(await uitleg.textContent(), /Team Registratie opent de brief/);
-        await uitleg.locator('.volgende').click();
-        await uitleg.locator('.volgende').click();
-        await page.waitForTimeout(700);
-        assert.match(await uitleg.textContent(), /werkvoorraad van Team Registratie/);
-        assert.equal(await page.locator('#lijn-papier .kt-rij.gedimd').count(), 6, 'stations buiten de rit gedimd');
-        await page.screenshot({ path: `${uit}/iphone-rit-papier.png` });
-        await uitleg.locator('.volgende').click();
-        assert.ok(await uitleg.isHidden(), 'Klaar sluit de rit');
-        ok('Meerijden: papiertje Dyanix-route, 4 stappen, dimmen, klaar');
+        const u = page.locator('#lijn-aanvullen .kt-uitleg');
+        await page.click('#lijn-aanvullen .kt-rit-knop.nalopen');
+        assert.match(await u.textContent(), /1 van 4 · Dyanix/);
+        await u.locator('.kt-ja').click();
+        assert.match(await u.textContent(), /2 van 4 · Rx.Enterprise/);
+        assert.equal(await page.getAttribute('#lijn-aanvullen g[data-station="dyanix"] circle.lamp-ok', 'class') !== null, true, 'Dyanix groen');
+        await u.locator('.kt-nee').click();
+        assert.match(await u.textContent(), /Waarschijnlijk A of B/);
+        assert.match(await u.textContent(), /ZS-DMS/);
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${uit}/iphone-nalopen-nee.png` });
+        await u.locator('.volgende').click();
+        assert.match(await u.textContent(), /3 van 4 · Kofax/);
+        await u.locator('.kt-ja').click();
+        await u.locator('.kt-ja').click();
+        assert.match(await u.textContent(), /1 werkt niet/);
+        assert.match(await u.textContent(), /3 werkt/);
+        assert.match(await page.textContent('#kt-status-titel'), /Storing op 1 station/);
+        await page.screenshot({ path: `${uit}/iphone-nalopen-klaar.png` });
+        await u.locator('.volgende').click();
+        assert.ok(await u.isHidden());
+        ok('Nalopen: Ja → groen en door, Nee → oorzaak A/B, samenvatting');
 
-        await page.click('#lijn-papier .kt-rit-knop >> nth=1');
-        await page.locator('#lijn-papier .kt-uitleg .volgende').click();
-        assert.match(await uitleg.textContent(), /niet in Rx.Enterprise/);
-        await page.click('#lijn-papier .kt-rit-knop >> nth=1');
-        assert.ok(await uitleg.isHidden(), 'nogmaals tikken stopt de rit');
-        ok('Meerijden: Kofax-route en stoppen');
-
-        await page.click('#tab-sd');
-        await page.click('#lijn-sd .kt-rij[data-station="website"]');
-        await page.waitForSelector('#kt-paneel:not([hidden])');
-        const p = await page.textContent('#kt-paneel');
-        assert.match(p, /Certificaat/); assert.match(p, /geldig tot/); assert.match(p, /Automatische controle/);
-        await page.screenshot({ path: `${uit}/iphone-paneel.png` });
-        await page.keyboard.press('Escape');
-        assert.ok(await page.isHidden('#kt-paneel'));
-        await page.click('#tab-bz');
-        await page.click('#lijn-bz .kt-rij[data-station="dds"]');
-        assert.match(await page.textContent('#kt-paneel'), /nog bevestigen/);
-        await page.click('#kt-sluit');
-        ok('Detailpaneel: certificaatgegevens, Escape en sluitknop');
-
+        await page.click('#tab-vragen');
+        assert.match(await page.textContent('#lijn-vragen .kt-rij[data-station="rxe"]'), /Werkt niet/, 'zelfde station, zelfde lampje op andere lijn');
+        await page.click('#tab-inzien');
+        assert.equal(await page.locator('#tab-inzien .stip.storing').count(), 1);
         await page.reload();
         await page.waitForSelector('.kt-tellers span');
-        assert.equal(await page.getAttribute('#tab-bz', 'aria-selected'), 'true', 'gekozen lijn onthouden');
+        assert.match(await page.textContent('#kt-status-titel'), /Storing op 1 station/, 'checks onthouden na herladen');
+        assert.equal(await page.getAttribute('#tab-inzien', 'aria-selected'), 'true', 'gekozen lijn onthouden');
+        ok('Checks gelden op alle lijnen en blijven na herladen');
+
+        await page.click('#lijn-inzien .kt-rij[data-station="pip"]');
+        await page.waitForSelector('#kt-paneel:not([hidden])');
+        await page.click('#kt-paneel .kt-check .kt-nee');
+        assert.match(await page.textContent('#kt-paneel .lampblok'), /Werkt niet/);
+        await page.screenshot({ path: `${uit}/iphone-paneel-check.png` });
+        await page.click('#kt-paneel .kt-check .kt-ja');
+        assert.match(await page.textContent('#kt-paneel .lampblok'), /Werkt/);
+        await page.keyboard.press('Escape');
+        await page.click('#tab-aanvullen');
+        await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');
+        const w = await page.textContent('#kt-paneel');
+        assert.match(w, /10 producten/); assert.match(w, /balieprocessen/); assert.match(w, /Dyanix/); assert.match(w, /brief/);
+        await page.screenshot({ path: `${uit}/iphone-paneel-wissel.png` });
+        await page.click('#kt-sluit');
+        ok('Paneel: check met Ja/Nee, wissel met uitleg');
+
+        await page.click('#kt-wis');
+        assert.match(await page.textContent('#kt-status-titel'), /aandacht/);
+        assert.equal(await page.locator('#kt-wis').count(), 0);
+        ok('Mijn checks wissen');
+
         rawUit = true;
         await page.reload();
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Laatst bekende stand'));
-        assert.match(await page.textContent('#kt-status-titel'), /aandacht/, 'cache toont laatst bekende lampjes');
-        ok('Herladen: lijn onthouden; bron weg → laatst bekende stand');
         rawUit = false;
+        ok('Bron weg → laatst bekende stand');
         assert.deepEqual(fouten.filter(f => !/raw\.githubusercontent|Load failed|network/i.test(f)), []);
         await ctx.close();
     }
 
-    // Storing: spoor gestremd en hinder verderop
+    // Meerijden en DDS-storing
     {
-        storingen = { stations: { zsdms: { niveau: 'storing', melding: 'Certificaat verlopen bij leverancier', sinds: '2026-12-08' } } };
         const { ctx, page } = await nieuw(wk, { ...iphone, colorScheme: 'dark' });
-        await page.goto(basis + 'keten.html#bz');
-        await page.waitForFunction(() => document.getElementById('kt-status-titel').textContent.includes('Storing'));
-        assert.ok(await page.locator('#lijn-bz .kt-spoor.gestremd').count() >= 3);
-        assert.match(await page.textContent('#lijn-bz .kt-rij[data-station="pip"]'), /Hinder/);
-        assert.match(await page.textContent('#lijn-bz .kt-rij[data-station="zsdms"]'), /Certificaat verlopen/);
-        assert.match(await page.textContent('#tab-sd'), /SD|Sociaal/);
-        assert.equal(await page.locator('#tab-sd .stip.storing').count(), 1, 'storing ook zichtbaar op andere lijn met dat station');
-        await page.locator('#lijn-bz .kt-rij[data-station="centricbz"]').scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${uit}/iphone-dark-storing.png` });
-        ok('Storing via storingen.json: rood, spoor gestremd, hinder verderop, stip op tab');
-        storingen = null;
+        await page.goto(basis + 'keten.html#aanvullen');
+        await page.waitForSelector('.kt-tellers span');
+        await page.click('#lijn-aanvullen .kt-rit-knop[data-rit="1"]');
+        const u = page.locator('#lijn-aanvullen .kt-uitleg');
+        for (let i = 0; i < 4; i++) await u.locator('.volgende').click();
+        assert.match(await u.textContent(), /Corsa/);
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: `${uit}/iphone-dark-rit-kofax.png` });
+        await u.locator('.volgende').click();
+        assert.ok(await u.isHidden());
+        ok('Meerijden: brief bij niet-aangesloten zaaktype via Kofax naar Corsa');
+
+        await page.click('#tab-brpstroom');
+        await page.click('#lijn-brpstroom .kt-rij[data-station="dds"]');
+        assert.match(await page.textContent('#kt-paneel'), /familie Duck/);
+        await page.click('#kt-paneel .kt-check .kt-nee');
+        await page.click('#kt-sluit');
+        assert.ok(await page.locator('#lijn-brpstroom .kt-spoor.gestremd').count() >= 4);
+        await page.click('#tab-aanvragen');
+        assert.match(await page.textContent('#lijn-aanvragen .kt-rij[data-station="simform"]'), /Hinder/);
+        await page.click('#tab-brpstroom');
+        await page.screenshot({ path: `${uit}/iphone-dark-dds-storing.png`, fullPage: true });
+        ok('DDS werkt niet → spoor gestremd en hinder bij gevoede systemen op andere lijnen');
         await ctx.close();
     }
 
@@ -184,14 +205,14 @@ try {
         await page.goto(basis + 'keten.html');
         await page.waitForSelector('.kt-tellers span');
         assert.ok(await page.isHidden('#kt-tabs'));
-        for (const id of ['sd', 'bz', 'papier', 'kcc']) assert.ok(await page.isVisible('#lijn-' + id));
+        for (const id of ['aanvullen', 'vragen', 'aanvragen', 'inzien', 'antwoord', 'brpstroom']) assert.ok(await page.isVisible('#lijn-' + id));
         await page.screenshot({ path: `${uit}/desktop-${schema}.png`, fullPage: true });
-        await page.click('#lijn-papier .kt-rij[data-station="kofax"]');
+        await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');
         await page.screenshot({ path: `${uit}/desktop-${schema}-paneel.png` });
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
-    ok('Desktop licht en donker: vier lijnen naast elkaar, paneel rechts');
+    ok('Desktop licht en donker: zes lijnen in drie kolommen, paneel rechts');
 } finally {
     await ch.close();
     server.close();

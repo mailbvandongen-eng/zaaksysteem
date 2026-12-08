@@ -3,7 +3,8 @@
 const KETEN_GRENS = {
     certLetOpDagen: 30,   // certificaat verloopt binnen 30 dagen → oranje
     traagMs: 5000,        // langer dan 5 seconden → oranje
-    oudMinuten: 120       // automatische meting ouder dan 2 uur → grijs
+    oudMinuten: 120,      // automatische meting ouder dan 2 uur → grijs
+    checkUren: 24         // eigen check telt een dag
 };
 
 const NIVEAU_ERNST = { onbekend: 0, ok: 1, letop: 2, storing: 3 };
@@ -45,22 +46,23 @@ function beoordeelMeting(m) {
 }
 
 // Alle bronnen samenvoegen tot één lampje per station.
-// Voorrang: handmatige melding > interne meting > automatische meting.
+// bronnen = { auto, intern, handmatig, checks }
+//   checks = { stationId: { uitkomst: 'ja' | 'nee', tijd } } — de check van beheer/keyuser op dit toestel
+// Voorrang: melding van beheer > ernstigste van (check, meting). Een check telt 24 uur.
 function bepaalLampjes(stations, bronnen, nu) {
     nu = nu || new Date();
-    const auto = (bronnen && bronnen.auto) || null;
-    const intern = (bronnen && bronnen.intern) || null;
-    const hand = (bronnen && bronnen.handmatig && bronnen.handmatig.stations) || {};
-    const isVers = b => b && b.gecontroleerd && (nu - new Date(b.gecontroleerd)) / 60000 <= KETEN_GRENS.oudMinuten;
+    bronnen = bronnen || {};
+    const hand = (bronnen.handmatig && bronnen.handmatig.stations) || {};
+    const checks = bronnen.checks || {};
+    const minuten = t => (nu - new Date(t)) / 60000;
+    const isVers = b => b && b.gecontroleerd && minuten(b.gecontroleerd) <= KETEN_GRENS.oudMinuten;
     const uit = {};
 
     for (const [id, st] of Object.entries(stations)) {
         if (st.controle === 'geen') { uit[id] = { niveau: 'geen' }; continue; }
-        let l = { niveau: 'onbekend', bron: null, melding: st.controle === 'intern'
-            ? 'Wordt nog niet gemeten (alleen mogelijk binnen het netwerk van de gemeente)'
-            : st.controle === 'handmatig' ? 'Geen melding van beheer' : 'Nog geen meting' };
+        let l = { niveau: 'onbekend', bron: null, melding: st.controle === 'auto' ? 'Nog geen meting' : 'Nog niet nagelopen' };
 
-        for (const [naam, b] of [['automatisch', auto], ['intern', intern]]) {
+        for (const [naam, b] of [['automatisch', bronnen.auto], ['intern', bronnen.intern]]) {
             const m = b && b.stations && b.stations[id];
             if (!m) continue;
             if (!isVers(b)) {
@@ -68,6 +70,16 @@ function bepaalLampjes(stations, bronnen, nu) {
                 continue;
             }
             l = Object.assign({ bron: naam, meting: m, gecontroleerd: b.gecontroleerd }, beoordeelMeting(m));
+        }
+
+        const c = checks[id];
+        if (c && (c.uitkomst === 'ja' || c.uitkomst === 'nee') && minuten(c.tijd) <= KETEN_GRENS.checkUren * 60) {
+            const viaCheck = { niveau: c.uitkomst === 'ja' ? 'ok' : 'storing', bron: 'check', check: c,
+                melding: c.uitkomst === 'ja' ? 'Werkt (zelf gecheckt)' : 'Werkt niet (zelf gecheckt)' };
+            if (NIVEAU_ERNST[viaCheck.niveau] >= NIVEAU_ERNST[l.niveau]) l = Object.assign({ meting: l.meting, gecontroleerd: l.gecontroleerd }, viaCheck);
+            else l = Object.assign({}, l, { check: c });
+        } else if (c && l.niveau === 'onbekend' && !l.bron) {
+            l.melding = 'Laatste check is ouder dan een dag';
         }
 
         const h = hand[id];
@@ -92,6 +104,13 @@ function hinderOpLijn(lijn, lampjes) {
     return hinder;
 }
 
+// Hinder over de hele kaart: een station met hinder op één lijn heeft die overal.
+function hinderOveral(lijnen, lampjes) {
+    const alles = new Set();
+    for (const l of lijnen) for (const s of hinderOpLijn(l, lampjes)) alles.add(s);
+    return alles;
+}
+
 // Samenvatting bovenaan: hoeveel stations per kleur, en welke storingen.
 function samenvatting(stations, lampjes) {
     const telling = { ok: 0, letop: 0, storing: 0, onbekend: 0 };
@@ -106,4 +125,4 @@ function samenvatting(stations, lampjes) {
     return { telling, problemen };
 }
 
-if (typeof module !== 'undefined') module.exports = { KETEN_GRENS, legUit, beoordeelMeting, bepaalLampjes, hinderOpLijn, samenvatting };
+if (typeof module !== 'undefined') module.exports = { KETEN_GRENS, legUit, beoordeelMeting, bepaalLampjes, hinderOpLijn, hinderOveral, samenvatting };
