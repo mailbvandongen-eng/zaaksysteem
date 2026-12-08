@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Zaaktypen - Zaaksysteem-keten - Gemeente Westland</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css?v=2.0.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.0.0">
+</head>
+<body data-sectie="naslag" data-pagina="zaaktypen">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.0.0"></script>
+
+    <main>
+        <h2>Zaaktypen</h2>
+        <p class="zs-intro">Welke zaaktypen zijn aangesloten op het zaaksysteem, welke volgen, en wat ziet de inwoner op de PIP?</p>
+        <input type="search" class="zs-veld" id="nl-zoek" placeholder="Zoek een zaaktype of documenttype" aria-label="Zoek een zaaktype">
+        <div class="zs-filters" id="nl-domein" aria-label="Domein"></div>
+        <div class="zs-filters" id="nl-status" aria-label="Status"></div>
+        <p class="klein" id="nl-telling"></p>
+        <div id="nl-lijst"></div>
+
+        <h3 class="zs-sectiekop" id="pip">Zichtbaar op de PIP</h3>
+        <p class="zs-intro">Per zaaktype is in Enable-U ingesteld welke documenttypen de inwoner ziet. Niks ingericht is niks zichtbaar.</p>
+        <div id="nl-pip"></div>
+    </main>
+
+    <footer></footer>
+    <script src="../js/data-systemen.js?v=2.0.0"></script>
+    <script src="../js/data-zaaktypen.js?v=2.0.0"></script>
+    <script src="../js/naslag.js?v=2.0.0"></script>
+</body>
+</html>

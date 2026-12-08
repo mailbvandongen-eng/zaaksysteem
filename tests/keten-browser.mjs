@@ -54,7 +54,7 @@ let n = 0; const ok = t => { n++; console.log('✓', t); };
 try {
     for (const schema of ['light', 'dark']) {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: schema });
-        await page.goto(basis + 'keten.html');
+        await page.goto(basis + 'index.html');
         await page.waitForSelector('.kt-tellers span');
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Gecontroleerd'));
         assert.match(await page.textContent('#kt-status-titel'), /1 station vraagt aandacht/, 'certificaat website bijna verlopen');
@@ -69,7 +69,7 @@ try {
         await page.click('#tab-brpstroom');
         assert.ok(await page.isVisible('#lijn-brpstroom .kt-test'), 'testomgeving zichtbaar');
         await page.screenshot({ path: `${uit}/iphone-${schema}-brp.png`, fullPage: true });
-        for (const sel of ['.kt-tab', '.kt-rit-knop', '.kt-rij', '.kt-probleem', 'nav a']) {
+        for (const sel of ['.kt-tab', '.kt-rit-knop', '.kt-rij', '.kt-probleem', '.zs-tabbalk .zs-tab', '.zs-zoekknop']) {
             const h = await page.locator(sel + ':visible').first().evaluate(e => e.getBoundingClientRect().height);
             assert.ok(h >= 44, `${sel} is ${h}px hoog`);
         }
@@ -81,7 +81,7 @@ try {
     // Nalopen: Ja/Nee per station, oorzaken, samenvatting, onthouden, wissen
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: 'light' });
-        await page.goto(basis + 'keten.html#aanvullen');
+        await page.goto(basis + 'index.html#aanvullen');
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Gecontroleerd'));
         const u = page.locator('#lijn-aanvullen .kt-uitleg');
         await page.click('#lijn-aanvullen .kt-rit-knop.nalopen');
@@ -149,7 +149,7 @@ try {
     // Meerijden en DDS-storing
     {
         const { ctx, page } = await nieuw(wk, { ...iphone, colorScheme: 'dark' });
-        await page.goto(basis + 'keten.html#aanvullen');
+        await page.goto(basis + 'index.html#aanvullen');
         await page.waitForSelector('.kt-tellers span');
         await page.click('#lijn-aanvullen .kt-rit-knop[data-rit="1"]');
         const u = page.locator('#lijn-aanvullen .kt-uitleg');
@@ -175,22 +175,129 @@ try {
         await ctx.close();
     }
 
-    // Andere pagina's: menu valt niet over de inhoud op telefoon
+    // Opbouw op elke pagina: kop, submenu, tabbalk onderin, niets valt over elkaar, geen zijwaarts scrollen
     {
-        const { ctx, page } = await nieuw(wk, { ...iphone });
-        for (const p of ['keten.html', 'index.html', 'componenten/systemen.html', 'perspectief/behandelaar.html', 'implementatie/7-vinkjes.html']) {
+        const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
+        const paginas = ['index.html', 'rol/beheer.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
+            'componenten/pip.html', 'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html',
+            'naslag/zaaktypen.html', 'naslag/begrippen.html'];
+        for (const p of paginas) {
             await page.goto(basis + p);
-            const navOnder = await page.evaluate(() => document.querySelector('nav').getBoundingClientRect().bottom);
-            const [kopOnder, navBoven] = await page.evaluate(() => [document.querySelector('header').getBoundingClientRect().bottom, document.querySelector('nav').getBoundingClientRect().top]);
-            assert.ok(kopOnder <= navBoven + 0.5, `${p}: kop (${kopOnder}) valt over menu (${navBoven})`);
-            const eerste = await page.evaluate(() => document.querySelector('main').firstElementChild.getBoundingClientRect().top);
-            assert.ok(eerste >= navOnder, `${p}: inhoud (${eerste}) onder menu (${navOnder})`);
-            assert.ok(await page.isVisible('nav a[href$="keten.html"]'));
+            await page.waitForSelector('.zs-tabbalk');
+            const m = await page.evaluate(() => {
+                const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+                const kop = r('header.zs-kop'), sub = r('nav.zs-sub'), balk = r('nav.zs-tabbalk');
+                const h2 = r('main h2');
+                return { kop: kop.bottom, sub: sub ? [sub.top, sub.bottom] : null, balkTop: balk.top, vh: innerHeight, h2: h2 ? h2.top : null,
+                    oud: document.querySelectorAll('body > header:not(.zs-kop)').length, actief: document.querySelectorAll('.zs-tabbalk .zs-tab.actief').length };
+            });
+            const onder = m.sub ? m.sub[1] : m.kop;
+            if (m.sub) assert.ok(Math.abs(m.sub[0] - m.kop) < 1.5, `${p}: submenu direct onder kop`);
+            assert.ok(m.h2 === null || m.h2 >= onder, `${p}: titel (${m.h2}) onder kop/submenu (${onder})`);
+            assert.ok(m.balkTop > m.vh - 120, `${p}: tabbalk onderin (${m.balkTop})`);
+            assert.equal(m.oud, 0, p + ': oude kop weg');
+            assert.equal(m.actief, 1, p + ': één ingang actief');
             await geenOverloop(page);
         }
+        await page.goto(basis + 'keten.html#papier');
+        await page.waitForURL(/index\.html/);
+        ok('Alle 11 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt; oude link keten.html werkt');
+        assert.deepEqual(fouten, []);
+        await ctx.close();
+    }
+
+    // Zoeken
+    {
+        const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: 'dark' });
+        await page.goto(basis + 'naslag/begrippen.html');
+        await page.click('#zs-zoekknop');
+        await page.fill('#zs-zoekveld', 'uittreksel');
+        await page.waitForSelector('.zs-resultaat');
+        const soorten = await page.$$eval('.zs-resultaat .zs-soort', e => e.map(x => x.textContent));
+        for (const s of ['Zaaktype', 'Zichtbaar op PIP']) assert.ok(soorten.includes(s), 'resultaat ' + s);
+        await page.fill('#zs-zoekveld', 'Kofax');
+        assert.ok((await page.$$eval('.zs-resultaat .zs-soort', e => e.map(x => x.textContent))).includes('Station'));
+        await page.screenshot({ path: `${uit}/iphone-dark-zoeken.png` });
+        await page.locator('.zs-resultaat', { hasText: 'Station' }).first().click();
+        await page.waitForSelector('#kt-paneel:not([hidden])');
+        assert.match(await page.textContent('#kt-paneel h3'), /Kofax/);
+        ok('Zoeken: zaaktypen, documenttypen en stations; station opent op de spoorbaan');
         await page.goto(basis + 'index.html');
-        await page.screenshot({ path: `${uit}/iphone-index.png` });
-        ok('Overige pagina\'s: menu in één rij, Keten-link zichtbaar, inhoud vrij');
+        await page.keyboard.press('/');
+        await page.fill('#zs-zoekveld', 'gebruikers acceptatietest');
+        await page.waitForSelector('.zs-resultaat');
+        assert.match(await page.textContent('.zs-resultaat'), /GAT|Acceptatietest/i);
+        await page.locator('.zs-resultaat').first().click();
+        await page.waitForLoadState();
+        ok('Zoeken met /-toets, meerdere woorden, naar begrip of paginakop');
+        assert.deepEqual(fouten, []);
+        await ctx.close();
+    }
+
+    // Naslag: filters, links, systemen
+    {
+        const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
+        await page.goto(basis + 'naslag/zaaktypen.html');
+        await page.waitForSelector('.nl-rij');
+        const alle = await page.locator('.nl-rij').count();
+        await page.click('#nl-status button[data-w="gepland"]');
+        const gepland = await page.locator('.nl-rij').count();
+        assert.ok(gepland > 0 && gepland < alle);
+        assert.match(await page.textContent('#nl-telling'), new RegExp(`${gepland} van ${alle}`));
+        await page.click('#nl-domein button[data-w="Burgerzaken"]');
+        await page.click('#nl-status button[data-w=""]');
+        assert.ok(await page.locator('.nl-rij', { hasText: 'Balieprocessen' }).isVisible());
+        await page.goto(basis + 'naslag/zaaktypen.html?zoek=B0327#pip');
+        await page.waitForSelector('details[open]');
+        assert.match(await page.textContent('details[open]'), /Donorverklaring/);
+        await page.screenshot({ path: `${uit}/iphone-zaaktypen-pip.png` });
+        ok('Zaaktypen: filter op status en domein, ?zoek opent documenttypen');
+
+        await page.goto(basis + 'componenten/systemen.html#sys-dds');
+        await page.waitForSelector('#sys-dds.nl-licht');
+        assert.match(await page.textContent('#sys-dds'), /familie Duck/);
+        await page.click('#sys-dds .nl-spoorlink');
+        await page.waitForSelector('#kt-paneel:not([hidden])');
+        assert.match(await page.textContent('#kt-paneel h3'), /DDS/);
+        ok('Systemen: anker uit zoeken, link naar station op de spoorbaan');
+
+        await page.goto(basis + 'implementatie/7-vinkjes.html');
+        assert.match(await page.textContent('#nl-live'), /Uittreksel BRP/);
+        assert.match(await page.textContent('#nl-live'), /Gehandicaptenparkeerkaart/);
+        ok('Ketenafstemming: live zaaktypen uit dezelfde bron');
+        assert.deepEqual(fouten, []);
+        await ctx.close();
+    }
+
+    // Versie, wijzigingen en update-melding
+    {
+        const { ctx, page } = await nieuw(wk, { ...iphone });
+        let serverVersie = null;
+        await ctx.route(/\/versie\.json/, route => serverVersie ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ versie: serverVersie }) }) : route.continue());
+        await page.goto(basis + 'rol/beheer.html');
+        await page.waitForSelector('#zs-versie');
+        assert.equal(await page.locator('#zs-wijzigingen').count(), 0, 'eerste bezoek: geen scherm');
+        assert.ok(await page.isHidden('#zs-update'));
+        await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
+        await page.reload();
+        await page.waitForSelector('#zs-wijzigingen');
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.0\.0/);
+        await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
+        await page.check('#zs-niet-meer');
+        await page.keyboard.press('Escape');
+        await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
+        await page.reload();
+        await page.waitForSelector('#zs-versie');
+        assert.equal(await page.locator('#zs-wijzigingen').count(), 0, 'niet meer tonen werkt');
+        await page.click('#zs-versie');
+        await page.waitForSelector('#zs-wijzigingen');
+        await page.keyboard.press('Escape');
+        serverVersie = '2.0.1';
+        await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+        await page.reload();
+        await page.waitForSelector('#zs-update:not([hidden])');
+        await page.screenshot({ path: `${uit}/iphone-update.png` });
+        ok('Versie: wijzigingen één keer na update, niet-meer-tonen, versieknop, bolletje bij nieuwe versie (geen vanzelf herladen)');
         await ctx.close();
     }
 } finally {
@@ -202,10 +309,18 @@ const ch = await pw.chromium.launch(process.env.CHROMIUM ? { executablePath: pro
 try {
     for (const schema of ['light', 'dark']) {
         const { ctx, page, fouten } = await nieuw(ch, { viewport: { width: 1440, height: 1000 }, colorScheme: schema });
-        await page.goto(basis + 'keten.html');
+        await page.goto(basis + 'index.html');
         await page.waitForSelector('.kt-tellers span');
         assert.ok(await page.isHidden('#kt-tabs'));
         for (const id of ['aanvullen', 'vragen', 'aanvragen', 'inzien', 'antwoord', 'brpstroom']) assert.ok(await page.isVisible('#lijn-' + id));
+        const menuHoogte = await page.evaluate(() => document.querySelector('.zs-kop .zs-tabs').getBoundingClientRect().height);
+        assert.ok(menuHoogte <= 61, 'menu in de kop bedekt de pagina niet (' + menuHoogte + ')');
+        await page.click('.zs-tab:has-text("Naslag")');
+        await page.waitForURL(/systemen/);
+        await page.click('.zs-sub a:has-text("Begrippen")');
+        await page.waitForURL(/begrippen/);
+        await page.goto(basis + 'index.html');
+        await page.waitForSelector('.kt-tellers span');
         await page.screenshot({ path: `${uit}/desktop-${schema}.png`, fullPage: true });
         await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');
         await page.screenshot({ path: `${uit}/desktop-${schema}-paneel.png` });

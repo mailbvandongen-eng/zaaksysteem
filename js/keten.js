@@ -163,7 +163,7 @@
     function kiesLijn(id) {
         staat.lijn = id;
         try { localStorage.setItem(LIJN_SLEUTEL, id); } catch (e) { /* */ }
-        history.replaceState(null, '', '#' + id);
+        history.replaceState(null, '', location.pathname + location.search + '#' + id);
         document.querySelectorAll('.kt-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lijn === id)));
         document.querySelectorAll('.kt-lijn').forEach(s => { s.hidden = s.dataset.lijn !== id; });
     }
@@ -528,6 +528,14 @@
 
         teken();
         laad();
+
+        // Link vanuit zoeken of naslag: ?station=rxe opent dat station
+        const gevraagd = new URLSearchParams(location.search).get('station');
+        if (gevraagd && STATIONS[gevraagd]) {
+            const lijn = LIJNEN.find(l => l.id === staat.lijn && l.knopen.some(k => k.s === gevraagd)) || LIJNEN.find(l => l.knopen.some(k => k.s === gevraagd));
+            if (lijn) { kiesLijn(lijn.id); openPaneel(gevraagd, lijn.id); }
+            else openPaneel(gevraagd);
+        }
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

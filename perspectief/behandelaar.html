@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Behandelaar Perspectief - Zaaksysteem Keten</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=2.0.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.0.0">
     <style>
         .comparison {
             display: grid;
@@ -18,11 +19,11 @@
             border-radius: 12px;
         }
         .comparison-box.before {
-            background: #FFEBEE;
+            background: var(--tint-rood);
             border-left: 4px solid #F44336;
         }
         .comparison-box.after {
-            background: #E8F5E9;
+            background: var(--tint-groen);
             border-left: 4px solid #4CAF50;
         }
         .comparison-box h4 {
@@ -74,7 +75,7 @@
             gap: 0.5rem;
         }
         .chain-step {
-            background: white;
+            background: var(--zs-kaart);
             padding: 0.75rem 1rem;
             border-radius: 6px;
             font-size: 0.9rem;
@@ -91,30 +92,13 @@
         }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
-        </div>
-        <h1>Zaaksysteem Ketenvisualisatie</h1>
-    </header>
+<body data-sectie="rol" data-pagina="behandelaar">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.0.0"></script>
 
-    <nav>
-        <ul>
-            <li><a href="../index.html">Overzicht</a></li>
-            <li><a href="../keten.html">Keten</a></li>
-            <li><a href="behandelaar.html" class="active">Behandelaar</a></li>
-            <li><a href="aanvrager.html">Aanvrager</a></li>
-            <li><a href="kcc.html">KCC</a></li>
-            <li><a href="../implementatie/7-vinkjes.html">Ketenafstemming</a></li>
-            <li><a href="../implementatie/stappenplan.html">Stappenplan</a></li>
-            <li><a href="../componenten/pip.html">PIP</a></li>
-            <li><a href="../componenten/systemen.html">Systemen</a></li>
-        </ul>
-    </nav>
 
     <main>
-        <h2>Wat verandert er voor jou als behandelaar?</h2>
+        <h2 id="wat-verandert-er-voor-jou-als-behandelaar">Wat verandert er voor jou als behandelaar?</h2>
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">Je werkt straks niet meer alleen in je eigen applicatie, maar in een keten.</p>
 
         <!-- De kern boodschap -->
@@ -126,10 +110,10 @@
 
         <!-- Voor en na vergelijking -->
         <section>
-            <h3>Zonder zaaksysteem vs. Met zaaksysteem</h3>
+            <h3 id="zonder-zaaksysteem-vs-met-zaaksysteem">Zonder zaaksysteem vs. Met zaaksysteem</h3>
             <div class="comparison">
                 <div class="comparison-box before">
-                    <h4>❌ Zonder zaaksysteem</h4>
+                    <h4 id="zonder-zaaksysteem">❌ Zonder zaaksysteem</h4>
                     <ul>
                         <li>Documenten verspreid over <strong>systemen, netwerkschijven, e-mail</strong></li>
                         <li>Alleen jij wist de status van een aanvraag</li>
@@ -140,7 +124,7 @@
                     </ul>
                 </div>
                 <div class="comparison-box after">
-                    <h4>✅ Met zaaksysteem</h4>
+                    <h4 id="met-zaaksysteem">✅ Met zaaksysteem</h4>
                     <ul>
                         <li><strong>Eén dossier</strong> in Rx.Enterprise met alle documenten</li>
                         <li>Status is zichtbaar voor <strong>iedereen in de keten</strong></li>
@@ -156,7 +140,7 @@
         <!-- Keten effect uitleg -->
         <section>
             <div class="chain-effect">
-                <h3>Wat gebeurt er als jij een zaak in behandeling neemt?</h3>
+                <h3 id="wat-gebeurt-er-als-jij-een-zaak-in-behandeling-nee">Wat gebeurt er als jij een zaak in behandeling neemt?</h3>
                 <div class="chain-steps">
                     <div class="chain-step"><strong>Jij</strong> neemt zaak in behandeling</div>
                     <span class="chain-arrow">→</span>
@@ -173,12 +157,12 @@
 
         <!-- Concrete impacts -->
         <section>
-            <h3>Wat betekent dit concreet?</h3>
+            <h3 id="wat-betekent-dit-concreet">Wat betekent dit concreet?</h3>
 
             <div class="impact-item">
                 <div class="number">1</div>
                 <div>
-                    <h4>Neem zaken tijdig in behandeling</h4>
+                    <h4 id="neem-zaken-tijdig-in-behandeling">Neem zaken tijdig in behandeling</h4>
                     <p>Zodra je een zaak in behandeling neemt, krijgt de aanvrager een notificatie. Laat zaken niet te lang "liggen" - de aanvrager ziet dit ook.</p>
                 </div>
             </div>
@@ -186,7 +170,7 @@
             <div class="impact-item">
                 <div class="number">2</div>
                 <div>
-                    <h4>Het KCC kan doorverbinden</h4>
+                    <h4 id="het-kcc-kan-doorverbinden">Het KCC kan doorverbinden</h4>
                     <p>Als een aanvrager belt, ziet het KCC direct wie de behandelaar is en wat de status is. Ze kunnen een terugbelverzoek sturen of doorverbinden. Zorg dat je bereikbaar bent.</p>
                 </div>
             </div>
@@ -194,7 +178,7 @@
             <div class="impact-item">
                 <div class="number">3</div>
                 <div>
-                    <h4>Documenten komen centraal binnen</h4>
+                    <h4 id="documenten-komen-centraal-binnen">Documenten komen centraal binnen</h4>
                     <p>Post en nagezonden stukken komen via Team Registratie in jouw werkvoorraad in Rx.Enterprise. Niet meer in Corsa. Check regelmatig je werkvoorraad!</p>
                 </div>
             </div>
@@ -202,7 +186,7 @@
             <div class="impact-item">
                 <div class="number">4</div>
                 <div>
-                    <h4>Geen wijzigingen aan zaaktypen zonder overleg</h4>
+                    <h4 id="geen-wijzigingen-aan-zaaktypen-zonder-overleg">Geen wijzigingen aan zaaktypen zonder overleg</h4>
                     <p>De keten is zorgvuldig ingericht. Wijzigingen aan statussen, documenttypen of formulieren gaan altijd via de proceseigenaar middels een wijziging in Mijn Servicedesk. Informatiebeheer checkt of de wijziging gevolgen heeft voor de vernietigingstermijn of de werking in de keten.</p>
                 </div>
             </div>
@@ -210,7 +194,7 @@
             <div class="impact-item">
                 <div class="number">5</div>
                 <div>
-                    <h4>Sommige documenten zijn zichtbaar voor de aanvrager</h4>
+                    <h4 id="sommige-documenten-zijn-zichtbaar-voor-de-aanvrage">Sommige documenten zijn zichtbaar voor de aanvrager</h4>
                     <p>Via Enable-U wordt bepaald welke documenten de aanvrager kan zien op de PIP. Aanvragen, eigen uploads en beschikkingen zijn zichtbaar. Concept-beschikkingen en interne notities <strong>niet</strong>. Let op wat je waar opslaat!</p>
                 </div>
             </div>
@@ -218,20 +202,20 @@
 
         <!-- Werkvoorraad -->
         <section class="flow-container">
-            <h3>Corsa wordt Rx.Enterprise</h3>
+            <h3 id="corsa-wordt-rx-enterprise">Corsa wordt Rx.Enterprise</h3>
             <p>Naast je afhandelsysteem (Burgerzaken, Suite4SD, Stratech) werk je nu ook in Rx.Enterprise:</p>
 
             <div class="cards" style="margin-top: 1.5rem;">
                 <div class="card" style="cursor: default;">
-                    <h4>📥 Werkvoorraad</h4>
+                    <h4 id="werkvoorraad">📥 Werkvoorraad</h4>
                     <p>Hier komen nieuwe zaken en nagezonden documenten binnen. Check dit regelmatig!</p>
                 </div>
                 <div class="card" style="cursor: default;">
-                    <h4>📁 Dossier</h4>
+                    <h4 id="dossier">📁 Dossier</h4>
                     <p>Alle documenten van een zaak op één plek. Geen Corsa of netwerkschijf meer nodig.</p>
                 </div>
                 <div class="card" style="cursor: default;">
-                    <h4>📊 Status</h4>
+                    <h4 id="status">📊 Status</h4>
                     <p>De status die je instelt is direct zichtbaar voor aanvrager en KCC.</p>
                 </div>
             </div>
@@ -239,7 +223,7 @@
 
         <!-- Veelgestelde vragen -->
         <section>
-            <h3>Veelgestelde vragen</h3>
+            <h3 id="veelgestelde-vragen">Veelgestelde vragen</h3>
 
             <div class="info-box">
                 <strong>Moet ik nu in twee systemen werken?</strong><br>
@@ -268,7 +252,6 @@
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
 
-    <script src="../js/flow.js"></script>
-    <script src="../js/changelog.js"></script>
+    <script src="../js/flow.js?v=2.0.0"></script>
 </body>
 </html>

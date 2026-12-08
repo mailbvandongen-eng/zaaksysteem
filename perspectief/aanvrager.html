@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aanvrager Perspectief - Zaaksysteem Keten</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=2.0.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.0.0">
     <style>
         .journey {
             position: relative;
@@ -61,7 +62,7 @@
             margin-top: 0.5rem;
         }
         .pip-preview {
-            background: white;
+            background: var(--zs-kaart);
             border: 2px solid var(--secondary);
             border-radius: 12px;
             padding: 1.5rem;
@@ -105,7 +106,7 @@
             margin: 2rem 0;
         }
         .benefit {
-            background: white;
+            background: var(--zs-kaart);
             border-radius: 8px;
             padding: 1.25rem;
             border-left: 4px solid var(--primary);
@@ -127,30 +128,13 @@
         .benefit.purple { border-left-color: #9C27B0; }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
-        </div>
-        <h1>Zaaksysteem Ketenvisualisatie</h1>
-    </header>
+<body data-sectie="rol" data-pagina="inwoner">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.0.0"></script>
 
-    <nav>
-        <ul>
-            <li><a href="../index.html">Overzicht</a></li>
-            <li><a href="../keten.html">Keten</a></li>
-            <li><a href="behandelaar.html">Behandelaar</a></li>
-            <li><a href="aanvrager.html" class="active">Aanvrager</a></li>
-            <li><a href="kcc.html">KCC</a></li>
-            <li><a href="../implementatie/7-vinkjes.html">Ketenafstemming</a></li>
-            <li><a href="../implementatie/stappenplan.html">Stappenplan</a></li>
-            <li><a href="../componenten/pip.html">PIP</a></li>
-            <li><a href="../componenten/systemen.html">Systemen</a></li>
-        </ul>
-    </nav>
 
     <main>
-        <h2>De reis van de aanvrager</h2>
+        <h2 id="de-reis-van-de-aanvrager">De reis van de aanvrager</h2>
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">Volg een aanvraag van begin tot eind vanuit het perspectief van de aanvrager.</p>
 
         <div class="info-box">
@@ -159,22 +143,22 @@
 
         <!-- Voordelen voor aanvrager -->
         <section>
-            <h3>Wat verandert er voor de aanvrager?</h3>
+            <h3 id="wat-verandert-er-voor-de-aanvrager">Wat verandert er voor de aanvrager?</h3>
             <div class="benefits">
                 <div class="benefit green">
-                    <h4>Transparant</h4>
+                    <h4 id="transparant">Transparant</h4>
                     <p>Altijd inzicht in de status van je aanvraag</p>
                 </div>
                 <div class="benefit blue">
-                    <h4>Digitaal</h4>
+                    <h4 id="digitaal">Digitaal</h4>
                     <p>Documenten uploaden en downloaden via de PIP</p>
                 </div>
                 <div class="benefit orange">
-                    <h4>Proactief</h4>
+                    <h4 id="proactief">Proactief</h4>
                     <p>Automatische notificaties bij statuswijzigingen</p>
                 </div>
                 <div class="benefit purple">
-                    <h4>Bereikbaar</h4>
+                    <h4 id="bereikbaar">Bereikbaar</h4>
                     <p>KCC weet direct de status als je belt</p>
                 </div>
             </div>
@@ -182,13 +166,13 @@
 
         <!-- De journey -->
         <section>
-            <h3>De klantreis stap voor stap</h3>
+            <h3 id="de-klantreis-stap-voor-stap">De klantreis stap voor stap</h3>
 
             <div class="journey">
                 <div class="journey-step">
                     <div class="journey-icon">1</div>
                     <div class="journey-content">
-                        <h4>Aanvraag indienen</h4>
+                        <h4 id="aanvraag-indienen">Aanvraag indienen</h4>
                         <p>De aanvrager gaat naar <strong>gemeentewestland.nl</strong> en vindt het juiste formulier. Na inloggen met <strong>DigiD</strong> (of eHerkenning voor bedrijven) vult de aanvrager het formulier in en dient de aanvraag in.</p>
                         <span class="system-tag">SIMform / Centric eDiensten</span>
                     </div>
@@ -197,7 +181,7 @@
                 <div class="journey-step">
                     <div class="journey-icon">2</div>
                     <div class="journey-content">
-                        <h4>Bevestiging ontvangen</h4>
+                        <h4 id="bevestiging-ontvangen">Bevestiging ontvangen</h4>
                         <p>Direct na het indienen ontvangt de aanvrager een <strong>bevestigingsmail</strong> met het zaaknummer. De aanvraag is nu zichtbaar in de <strong>PIP</strong> (Persoonlijke Internet Pagina).</p>
                         <span class="system-tag">Rx.Enterprise → Notificatie</span>
                     </div>
@@ -206,7 +190,7 @@
                 <div class="journey-step">
                     <div class="journey-icon">3</div>
                     <div class="journey-content">
-                        <h4>In behandeling genomen</h4>
+                        <h4 id="in-behandeling-genomen">In behandeling genomen</h4>
                         <p>Zodra een behandelaar de zaak oppakt, krijgt de aanvrager een <strong>notificatie</strong>. In de PIP is nu zichtbaar dat de zaak "In behandeling" is.</p>
 
                         <div class="pip-preview">
@@ -225,7 +209,7 @@
                 <div class="journey-step">
                     <div class="journey-icon">4</div>
                     <div class="journey-content">
-                        <h4>Eventueel: stukken opvragen</h4>
+                        <h4 id="eventueel-stukken-opvragen">Eventueel: stukken opvragen</h4>
                         <p>Als er aanvullende documenten nodig zijn, ontvangt de aanvrager een <strong>notificatie</strong> met een link naar de PIP. Daar kan de aanvrager zelf documenten <strong>uploaden</strong>.</p>
 
                         <div class="pip-preview">
@@ -245,7 +229,7 @@
                 <div class="journey-step">
                     <div class="journey-icon">5</div>
                     <div class="journey-content">
-                        <h4>Besluit ontvangen</h4>
+                        <h4 id="besluit-ontvangen">Besluit ontvangen</h4>
                         <p>Na afhandeling ontvangt de aanvrager een <strong>notificatie</strong> dat het besluit klaar staat. De <strong>beschikking</strong> is te downloaden via de PIP.</p>
 
                         <div class="pip-preview">
@@ -253,11 +237,11 @@
                             <div class="pip-docs">
                                 <div class="pip-doc-item">
                                     <span>Aanvraag GPK</span>
-                                    <span style="margin-left: auto; color: #666;">10-01-2026</span>
+                                    <span style="margin-left: auto; color: var(--text-light);">10-01-2026</span>
                                 </div>
                                 <div class="pip-doc-item">
                                     <span>Beschikking GPK - Toegekend</span>
-                                    <span style="margin-left: auto; color: #666;">28-01-2026</span>
+                                    <span style="margin-left: auto; color: var(--text-light);">28-01-2026</span>
                                 </div>
                             </div>
                         </div>
@@ -269,7 +253,7 @@
                 <div class="journey-step">
                     <div class="journey-icon">✓</div>
                     <div class="journey-content">
-                        <h4>Zaak afgerond</h4>
+                        <h4 id="zaak-afgerond">Zaak afgerond</h4>
                         <p>De zaak is afgerond en blijft zichtbaar in de PIP. Bij vragen kan de aanvrager bellen met het KCC - zij zien dezelfde informatie.</p>
                         <span class="system-tag">Rx.Front (KCC)</span>
                     </div>
@@ -279,11 +263,11 @@
 
         <!-- Wat de aanvrager NIET ziet -->
         <section class="flow-container">
-            <h3>Wat de aanvrager niet ziet</h3>
+            <h3 id="wat-de-aanvrager-niet-ziet">Wat de aanvrager niet ziet</h3>
             <p>Sommige documenten zijn bewust niet zichtbaar voor de aanvrager:</p>
             <div class="cards" style="margin-top: 1rem;">
                 <div class="card" style="cursor: default; border-left: 4px solid #F44336;">
-                    <h4>❌ Niet zichtbaar</h4>
+                    <h4 id="niet-zichtbaar">❌ Niet zichtbaar</h4>
                     <ul style="margin-left: 1rem; margin-top: 0.5rem;">
                         <li>Concept-beschikkingen</li>
                         <li>Interne notities</li>
@@ -292,7 +276,7 @@
                     </ul>
                 </div>
                 <div class="card" style="cursor: default; border-left: 4px solid #4CAF50;">
-                    <h4>✅ Wel zichtbaar</h4>
+                    <h4 id="wel-zichtbaar">✅ Wel zichtbaar</h4>
                     <ul style="margin-left: 1rem; margin-top: 0.5rem;">
                         <li>De aanvraag zelf</li>
                         <li>Eigen uploads</li>
@@ -308,7 +292,7 @@
 
         <!-- KCC contact -->
         <section>
-            <h3>Als de aanvrager belt...</h3>
+            <h3 id="als-de-aanvrager-belt">Als de aanvrager belt...</h3>
             <div class="info-box success">
                 <p>Als een aanvrager belt met een vraag over de aanvraag, ziet het KCC in <strong>Rx.Front</strong> direct:</p>
                 <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
@@ -330,7 +314,6 @@
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
 
-    <script src="../js/flow.js"></script>
-    <script src="../js/changelog.js"></script>
+    <script src="../js/flow.js?v=2.0.0"></script>
 </body>
 </html>

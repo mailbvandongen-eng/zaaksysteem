@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KCC Perspectief - Zaaksysteem Keten</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=2.0.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.0.0">
     <style>
         .kcc-screen {
             background: #1a1a2e;
@@ -111,30 +112,13 @@
         }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
-        </div>
-        <h1>Zaaksysteem Ketenvisualisatie</h1>
-    </header>
+<body data-sectie="rol" data-pagina="kcc">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.0.0"></script>
 
-    <nav>
-        <ul>
-            <li><a href="../index.html">Overzicht</a></li>
-            <li><a href="../keten.html">Keten</a></li>
-            <li><a href="behandelaar.html">Behandelaar</a></li>
-            <li><a href="aanvrager.html">Aanvrager</a></li>
-            <li><a href="kcc.html" class="active">KCC</a></li>
-            <li><a href="../implementatie/7-vinkjes.html">Ketenafstemming</a></li>
-            <li><a href="../implementatie/stappenplan.html">Stappenplan</a></li>
-            <li><a href="../componenten/pip.html">PIP</a></li>
-            <li><a href="../componenten/systemen.html">Systemen</a></li>
-        </ul>
-    </nav>
 
     <main>
-        <h2>KCC - Integraal Klantbeeld</h2>
+        <h2 id="kcc-integraal-klantbeeld">KCC - Integraal Klantbeeld</h2>
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">Als er gebeld wordt, weet je direct waar de zaak staat.</p>
 
         <section>
@@ -145,7 +129,7 @@
 
         <!-- Rx.Front simulatie -->
         <section>
-            <h3>Rx.Front - Klantbeeld</h3>
+            <h3 id="rx-front-klantbeeld">Rx.Front - Klantbeeld</h3>
             <p>Zodra een aanvrager belt, zoek je op postcode en huisnummer en zie je direct alle zaken:</p>
 
             <div class="kcc-screen">
@@ -162,7 +146,7 @@
 
                 <div class="kcc-results">
                     <div class="kcc-person">
-                        <h4>J. de Vries</h4>
+                        <h4 id="j-de-vries">J. de Vries</h4>
                         <span class="bsn">Adres: Kerkstraat 12, 2291 AB Wateringen</span>
                     </div>
 
@@ -198,10 +182,10 @@
 
         <!-- Scenario's -->
         <section>
-            <h3>Typische scenario's</h3>
+            <h3 id="typische-scenario-s">Typische scenario's</h3>
 
             <div class="scenario">
-                <h4>Scenario 1: "Hoe staat het met mijn aanvraag?"</h4>
+                <h4 id="scenario-1-hoe-staat-het-met-mijn-aanvraag">Scenario 1: "Hoe staat het met mijn aanvraag?"</h4>
                 <ol class="scenario-steps">
                     <li>Aanvrager belt en noemt postcode en huisnummer</li>
                     <li>Zoek de aanvrager op in Rx.Front</li>
@@ -211,7 +195,7 @@
             </div>
 
             <div class="scenario">
-                <h4>Scenario 2: "Ik wil graag teruggebeld worden"</h4>
+                <h4 id="scenario-2-ik-wil-graag-teruggebeld-worden">Scenario 2: "Ik wil graag teruggebeld worden"</h4>
                 <ol class="scenario-steps">
                     <li>Aanvrager wil teruggebeld worden over een specifieke zaak</li>
                     <li>Je ziet in Rx.Front wie de behandelaar is</li>
@@ -221,7 +205,7 @@
             </div>
 
             <div class="scenario">
-                <h4>Scenario 3: "Ik heb een brief gekregen maar begrijp het niet"</h4>
+                <h4 id="scenario-3-ik-heb-een-brief-gekregen-maar-begrijp-">Scenario 3: "Ik heb een brief gekregen maar begrijp het niet"</h4>
                 <ol class="scenario-steps">
                     <li>Aanvrager heeft vraag over een beschikking</li>
                     <li>Zoek de zaak op in Rx.Front</li>
@@ -233,10 +217,10 @@
 
         <!-- Wat het KCC ziet -->
         <section class="flow-container">
-            <h3>Wat zie je in Rx.Front?</h3>
+            <h3 id="wat-zie-je-in-rx-front">Wat zie je in Rx.Front?</h3>
             <div class="cards">
                 <div class="card" style="cursor: default; border-left: 4px solid #4CAF50;">
-                    <h4>✅ Wel zichtbaar</h4>
+                    <h4 id="wel-zichtbaar">✅ Wel zichtbaar</h4>
                     <ul style="margin-left: 1rem; margin-top: 0.5rem;">
                         <li>Alle zaken van de aanvrager (open en gesloten)</li>
                         <li>Huidige status van elke zaak</li>
@@ -246,7 +230,7 @@
                     </ul>
                 </div>
                 <div class="card" style="cursor: default; border-left: 4px solid #FF9800;">
-                    <h4>⚠️ Let op</h4>
+                    <h4 id="let-op">⚠️ Let op</h4>
                     <ul style="margin-left: 1rem; margin-top: 0.5rem;">
                         <li>Documenten zijn niet direct zichtbaar in Rx.Front</li>
                         <li>Voor details moet je mogelijk in Rx.Enterprise kijken</li>
@@ -258,7 +242,7 @@
 
         <!-- Waarom KCC belangrijk is -->
         <section>
-            <h3>Waarom is het KCC zo belangrijk in de keten?</h3>
+            <h3 id="waarom-is-het-kcc-zo-belangrijk-in-de-keten">Waarom is het KCC zo belangrijk in de keten?</h3>
 
             <div class="info-box success">
                 <p><strong>Het KCC is het eerste contactpunt.</strong> Als de keten goed werkt, kan het KCC:</p>
@@ -282,7 +266,7 @@
 
         <!-- Alleen aangesloten zaaktypen -->
         <section>
-            <h3>Welke zaaktypen zijn zichtbaar?</h3>
+            <h3 id="welke-zaaktypen-zijn-zichtbaar">Welke zaaktypen zijn zichtbaar?</h3>
             <p>Alleen zaaktypen die zijn aangesloten op het zaaksysteem zijn zichtbaar in Rx.Front:</p>
 
             <div class="vinkjes" style="margin-top: 1rem;">
@@ -324,7 +308,6 @@
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
 
-    <script src="../js/flow.js"></script>
-    <script src="../js/changelog.js"></script>
+    <script src="../js/flow.js?v=2.0.0"></script>
 </body>
 </html>

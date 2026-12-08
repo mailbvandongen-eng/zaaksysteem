@@ -296,7 +296,7 @@ main h4 {
 
 .vinkje.active {
     border-left-color: var(--primary-light);
-    background: #f0f7ed;
+    background: var(--tint-groen, #f0f7ed);
 }
 
 .vinkje.completed {
@@ -379,12 +379,12 @@ main h4 {
 
 .info-box.warning {
     border-left-color: #e6a700;
-    background: #fffbf0;
+    background: var(--tint-geel, #fffbf0);
 }
 
 .info-box.success {
     border-left-color: var(--primary);
-    background: #f0f7ed;
+    background: var(--tint-groen, #f0f7ed);
 }
 
 .info-box strong {

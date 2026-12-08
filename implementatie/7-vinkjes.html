@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ketenafstemming - Zaaksysteem Keten</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=2.0.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.0.0">
     <style>
         .vinkje-detail {
             display: none;
-            background: white;
+            background: var(--zs-kaart);
             border: 1px solid var(--gray);
             border-radius: 8px;
             padding: 1.5rem;
@@ -77,7 +78,7 @@
             gap: 1rem;
         }
         .overdracht-item {
-            background: white;
+            background: var(--zs-kaart);
             padding: 1rem;
             border-radius: 8px;
             border-left: 4px solid #FFB300;
@@ -94,7 +95,7 @@
             gap: 0.5rem;
         }
         .filtering-zaaktype {
-            background: white;
+            background: var(--zs-kaart);
             border: 1px solid var(--gray);
             border-radius: 8px;
             overflow: hidden;
@@ -151,7 +152,7 @@
             font-size: 0.9rem;
         }
         .filtering-doctypes code {
-            background: white;
+            background: var(--zs-kaart);
             padding: 0.15rem 0.4rem;
             border-radius: 3px;
             font-size: 0.75rem;
@@ -226,37 +227,20 @@
         }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
-        </div>
-        <h1>Zaaksysteem Ketenvisualisatie</h1>
-    </header>
+<body data-sectie="aansluiten" data-pagina="ketenafstemming">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.0.0"></script>
 
-    <nav>
-        <ul>
-            <li><a href="../index.html">Overzicht</a></li>
-            <li><a href="../keten.html">Keten</a></li>
-            <li><a href="../perspectief/behandelaar.html">Behandelaar</a></li>
-            <li><a href="../perspectief/aanvrager.html">Aanvrager</a></li>
-            <li><a href="../perspectief/kcc.html">KCC</a></li>
-            <li><a href="7-vinkjes.html" class="active">Ketenafstemming</a></li>
-            <li><a href="stappenplan.html">Stappenplan</a></li>
-            <li><a href="../componenten/pip.html">PIP</a></li>
-            <li><a href="../componenten/systemen.html">Systemen</a></li>
-        </ul>
-    </nav>
 
     <main>
-        <h2>Ketenafstemming</h2>
+        <h2 id="ketenafstemming">Ketenafstemming</h2>
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">Alles over het aansluiten van zaaktypen op het zaaksysteem.</p>
 
         <!-- Inhoudsopgave -->
         <div class="toc">
             <a href="#vinkjes">Proces</a>
             <a href="#live">Live Zaaktypen</a>
-            <a href="#filtering">Documenttypen</a>
+            <a href="../naslag/zaaktypen.html#pip">Documenttypen</a>
             <a href="#roadmap">Roadmap</a>
         </div>
 
@@ -423,7 +407,7 @@
 
         <!-- Overdrachtsformulier -->
         <section class="overdracht-doc">
-            <h3>📋 Het Overdrachtsformulier</h3>
+            <h3 id="het-overdrachtsformulier">📋 Het Overdrachtsformulier</h3>
             <p>De proceseigenaar tekent voor drie dingen:</p>
             <div class="overdracht-items">
                 <div class="overdracht-item">
@@ -451,299 +435,25 @@
 
         <!-- GAT -->
         <section class="flow-container">
-            <h3>FAT en GAT</h3>
+            <h3 id="fat-en-gat">FAT en GAT</h3>
             <p>Tijdens het implementatieproces worden twee soorten testen uitgevoerd:</p>
             <div class="cards" style="margin-top: 1.5rem;">
                 <div class="card" style="cursor: default;">
-                    <h4>FAT - Functionele Acceptatietest</h4>
+                    <h4 id="fat-functionele-acceptatietest">FAT - Functionele Acceptatietest</h4>
                     <p>Uitgevoerd door de Functioneel Beheerders. Test of de systemen technisch correct zijn ingericht.</p>
                 </div>
                 <div class="card" style="cursor: default;">
-                    <h4>GAT - Gebruikers Acceptatietest</h4>
+                    <h4 id="gat-gebruikers-acceptatietest">GAT - Gebruikers Acceptatietest</h4>
                     <p>Uitgevoerd door keyusers en behandelaars. Test de hele keten "namens de klant" - van aanvraag tot afhandeling.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Live Zaaktypen -->
-        <h3 class="section-header" id="live">Live Zaaktypen</h3>
+        <!-- Live Zaaktypen (uit js/data-zaaktypen.js) -->
+        <h3 class="section-header" id="live">Live zaaktypen</h3>
         <section>
             <p style="color: var(--text-light); margin-bottom: 1rem;">Deze zaaktypen zijn aangesloten op het zaaksysteem en draaien in productie.</p>
-
-            <div class="overdracht-doc" style="margin-top: 1rem;">
-                <h3 style="margin-bottom: 1.5rem;">✓ Operationeel</h3>
-                <div class="overdracht-items" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-                    <div class="overdracht-item" style="border-left-color: var(--primary);">
-                        <strong>Algemeen</strong>
-                        <ul style="margin-top: 0.5rem; margin-left: 1rem; font-size: 0.9rem;">
-                            <li>Klachtafhandeling</li>
-                            <li>Woo-verzoek</li>
-                            <li>Document inkomend (Team Registratie)</li>
-                            <li>Klantcontact</li>
-                        </ul>
-                    </div>
-                    <div class="overdracht-item" style="border-left-color: var(--primary);">
-                        <strong>Woonprocessen</strong>
-                        <ul style="margin-top: 0.5rem; margin-left: 1rem; font-size: 0.9rem;">
-                            <li>Starterslening</li>
-                            <li>Blijverslening</li>
-                            <li>Huisvestingsvergunning</li>
-                            <li>Leegstandsvergunning</li>
-                            <li>Urgentieverklaring woning</li>
-                            <li>Urgentieverklaring eenmalig aanbod</li>
-                            <li>Aanmelding maatschappelijke uitstroom</li>
-                        </ul>
-                    </div>
-                    <div class="overdracht-item" style="border-left-color: var(--primary);">
-                        <strong>Overig</strong>
-                        <ul style="margin-top: 0.5rem; margin-left: 1rem; font-size: 0.9rem;">
-                            <li>Contactverbod (VPD)</li>
-                        </ul>
-                    </div>
-                    <div class="overdracht-item" style="border-left-color: #FF9800;">
-                        <strong>Burgerzaken (eDiensten)</strong>
-                        <ul style="margin-top: 0.5rem; margin-left: 1rem; font-size: 0.9rem;">
-                            <li>Verstrekkingsbeperking</li>
-                            <li>Wijziging aanschrijfnaam</li>
-                            <li>Doorgeven verhuizing</li>
-                            <li>Emigratie</li>
-                            <li>Aangifte geboorte</li>
-                            <li>Aangifte overlijden</li>
-                            <li>Aanvragen reisdocument</li>
-                            <li>Afschrift burgerlijke stand</li>
-                            <li>Uittreksel BRP</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Documenttypen Filtering -->
-        <h3 class="section-header" id="filtering">Documenttypen Filtering (Enable-U)</h3>
-        <section>
-            <p style="color: var(--text-light); margin-bottom: 1rem;">Per zaaktype is geconfigureerd welke documenttypen zichtbaar zijn op de PIP. Klik op een zaaktype om de documenttypen te zien.</p>
-
-            <div class="filtering-list">
-                <div class="filtering-zaaktype" data-zaaktype="geboorte">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0327</span>
-                        <span class="filtering-naam">Geboorte aangifte</span>
-                        <span class="filtering-count">8 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aangifte geboorte <code>BE00017663</code></li>
-                            <li>Afschrift akte naamskeuze <code>BE00002048</code></li>
-                            <li>Donorverklaring <code>LB00000600</code></li>
-                            <li>Erkenningsakte <code>BE00002052</code></li>
-                            <li>Geboortebewijs <code>LB00000598</code></li>
-                            <li>Kopie buitenlands paspoort <code>LB00000599</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00017662</code></li>
-                            <li>Overig stuk inkomend <code>BE00006583</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="overlijden">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0360</span>
-                        <span class="filtering-naam">Overlijdensmelding</span>
-                        <span class="filtering-count">4 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aangifte overlijden <code>BE00002278</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00017154</code></li>
-                            <li>Overig stuk inkomend <code>BE00006649</code></li>
-                            <li>Verklaring overlijden <code>BE00002302</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="reisdocument">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0268</span>
-                        <span class="filtering-naam">Reisdocument</span>
-                        <span class="filtering-count">4 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00005850</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00018251</code></li>
-                            <li>Overig stuk inkomend <code>BE00006454</code></li>
-                            <li>Toestemmingsverklaring <code>BE00021704</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="volmacht">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0280</span>
-                        <span class="filtering-naam">Volmacht verkiezingen</span>
-                        <span class="filtering-count">4 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00017298</code></li>
-                            <li>Formulier instemming gemachtigde <code>LB00000603</code></li>
-                            <li>Overig stuk inkomend <code>BE00006484</code></li>
-                            <li>Volmachtbewijs <code>BE00001715</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="verhuizing">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0366</span>
-                        <span class="filtering-naam">BRP verhuizing aangifte</span>
-                        <span class="filtering-count">6 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Verhuizing aangifte <code>BE00018190</code></li>
-                            <li>Toestemming hoofdbewoner <code>BE00002315</code></li>
-                            <li>Overig stuk inkomend <code>BE00006658</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00002316</code></li>
-                            <li>Kopie huurovereenkomst <code>BE00018191</code></li>
-                            <li>Eigendomsbewijs <code>BE00002319</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="emigratie">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B1425</span>
-                        <span class="filtering-naam">Doorgeven vertrek naar het buitenland</span>
-                        <span class="filtering-count">2 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aangifte <code>BE00010782</code></li>
-                            <li>Overig stuk inkomend <code>BE00010783</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="verstrekkingsbeperking">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0328</span>
-                        <span class="filtering-naam">BRP persoonsgegevens verstrekkingsbeperking</span>
-                        <span class="filtering-count">5 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00002054</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00017664</code></li>
-                            <li>Overig stuk inkomend <code>BE00006586</code></li>
-                            <li>Toekenning <code>BE00002055</code></li>
-                            <li>Verklaring te ondertekenen door aanvrager <code>LB00000597</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="naamgebruik">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0348</span>
-                        <span class="filtering-naam">BRP naamgebruikgegeven mutatie</span>
-                        <span class="filtering-count">5 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00002168</code></li>
-                            <li>Kennisgeving mutatie naamgebruik <code>BE00002164</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00017668</code></li>
-                            <li>Overig stuk inkomend <code>BE00006619</code></li>
-                            <li>Verklaring te ondertekenen door aanvrager <code>LB00000596</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="burgerlijkestand">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0259</span>
-                        <span class="filtering-naam">Document Burgerlijke Stand</span>
-                        <span class="filtering-count">2 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00001494</code></li>
-                            <li>Overig stuk inkomend <code>BE00006433</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="uittreksel">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0255</span>
-                        <span class="filtering-naam">BRP uittreksel</span>
-                        <span class="filtering-count">2 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00005849</code></li>
-                            <li>Overig stuk inkomend <code>BE00006424</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="vermissing">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0276</span>
-                        <span class="filtering-naam">Reisdocument vermissing/diefstal</span>
-                        <span class="filtering-count">4 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00017147</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00017534</code></li>
-                            <li>Overig stuk inkomend <code>BE00006475</code></li>
-                            <li>Proces-verbaal <code>BE00017148</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="stempas">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B1628</span>
-                        <span class="filtering-naam">Vervangende stempas</span>
-                        <span class="filtering-count">2 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00014450</code></li>
-                            <li>Overig stuk inkomend <code>BE00014457</code></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="filtering-zaaktype" data-zaaktype="vog">
-                    <div class="filtering-header">
-                        <span class="filtering-code">B0275</span>
-                        <span class="filtering-naam">Verklaring omtrent gedrag (VOG)</span>
-                        <span class="filtering-count">3 documenttypen</span>
-                        <span class="expand-icon">▼</span>
-                    </div>
-                    <div class="filtering-doctypes">
-                        <ul>
-                            <li>Aanvraag formulier <code>BE00001645</code></li>
-                            <li>Kopie identiteitsbewijs <code>BE00017540</code></li>
-                            <li>Overig stuk inkomend <code>BE00006472</code></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+            <div id="nl-live"></div>
         </section>
 
         <!-- Roadmap -->
@@ -800,9 +510,10 @@
     <footer>
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
+    <script src="../js/data-zaaktypen.js?v=2.0.0"></script>
+    <script src="../js/naslag.js?v=2.0.0"></script>
 
-    <script src="../js/flow.js"></script>
-    <script src="../js/changelog.js"></script>
+    <script src="../js/flow.js?v=2.0.0"></script>
     <script>
         // Vinkje expand/collapse
         document.querySelectorAll('.vinkje[data-vinkje]').forEach(vinkje => {
