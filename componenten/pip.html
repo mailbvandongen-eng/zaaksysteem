@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PIP - Persoonlijke Internet Pagina</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=2.0.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.0.0">
     <style>
         .pip-demo {
-            background: white;
+            background: var(--zs-kaart);
             border-radius: 12px;
             padding: 2rem;
             margin: 2rem 0;
@@ -43,7 +44,7 @@
         }
         .pip-menu-item.active {
             border-left-color: var(--primary);
-            background: white;
+            background: var(--zs-kaart);
             font-weight: 600;
         }
         .pip-content {
@@ -52,7 +53,7 @@
             padding: 1.5rem;
         }
         .test-box {
-            background: white;
+            background: var(--zs-kaart);
             border-radius: 8px;
             padding: 1.5rem;
             border-left: 4px solid #74B943;
@@ -65,7 +66,7 @@
             margin: 2rem 0;
         }
         .feature {
-            background: white;
+            background: var(--zs-kaart);
             border-radius: 8px;
             padding: 1.25rem;
             border-left: 4px solid var(--primary);
@@ -90,35 +91,18 @@
         }
     </style>
 </head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
-        </div>
-        <h1>Zaaksysteem Ketenvisualisatie</h1>
-    </header>
+<body data-sectie="rol" data-pagina="pip">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.0.0"></script>
 
-    <nav>
-        <ul>
-            <li><a href="../index.html">Overzicht</a></li>
-            <li><a href="../keten.html">Keten</a></li>
-            <li><a href="../perspectief/behandelaar.html">Behandelaar</a></li>
-            <li><a href="../perspectief/aanvrager.html">Aanvrager</a></li>
-            <li><a href="../perspectief/kcc.html">KCC</a></li>
-            <li><a href="../implementatie/7-vinkjes.html">Ketenafstemming</a></li>
-            <li><a href="../implementatie/stappenplan.html">Stappenplan</a></li>
-            <li><a href="pip.html" class="active">PIP</a></li>
-            <li><a href="systemen.html">Systemen</a></li>
-        </ul>
-    </nav>
 
     <main>
-        <h2>PIP - Persoonlijke Internet Pagina</h2>
+        <h2 id="pip-persoonlijke-internet-pagina">PIP - Persoonlijke Internet Pagina</h2>
         <p style="color: var(--text-light); margin-bottom: 1.5rem;">De digitale omgeving waar aanvragers hun zaken kunnen volgen en documenten kunnen beheren.</p>
 
         <!-- Hoe werkt de filtering -->
         <section style="margin-top: 2.5rem;">
-            <h3>Hoe werkt de filtering van de PIP?</h3>
+            <h3 id="hoe-werkt-de-filtering-van-de-pip">Hoe werkt de filtering van de PIP?</h3>
             <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">
                 De API Gateway (Enable-U) bepaalt wat de aanvrager ziet op de PIP. Het werkt als een filter tussen het zaaksysteem en de aanvrager.
             </p>
@@ -146,38 +130,38 @@
             </div>
 
             <!-- Uitleg hoe het filter werkt -->
-            <h4 style="margin-bottom: 1rem;">Hoe werkt het filter?</h4>
+            <h4 style="margin-bottom: 1rem;" id="hoe-werkt-het-filter">Hoe werkt het filter?</h4>
 
             <div style="display: grid; gap: 1rem; margin-bottom: 2rem;">
-                <div style="background: #FFF3E0; padding: 1rem; border-radius: 6px; border-left: 4px solid #FF9800;">
+                <div style="background: var(--tint-oranje); padding: 1rem; border-radius: 6px; border-left: 4px solid #FF9800;">
                     <strong>Niets ingericht = niets zichtbaar</strong><br>
                     Een zaaktype dat niet is toegevoegd aan het filter is onzichtbaar op de PIP.
                 </div>
 
-                <div style="background: #E3F2FD; padding: 1rem; border-radius: 6px; border-left: 4px solid #2196F3;">
+                <div style="background: var(--tint-blauw); padding: 1rem; border-radius: 6px; border-left: 4px solid #2196F3;">
                     <strong>Zaaktype toegevoegd = zaak zichtbaar, maar nog geen documenten</strong><br>
                     Als je een zaaktype toevoegt, ziet de aanvrager de zaak. Maar documenten zijn nog niet zichtbaar.
                 </div>
 
-                <div style="background: #E8F5E9; padding: 1rem; border-radius: 6px; border-left: 4px solid #4CAF50;">
+                <div style="background: var(--tint-groen); padding: 1rem; border-radius: 6px; border-left: 4px solid #4CAF50;">
                     <strong>Documenttype toegevoegd = document zichtbaar</strong><br>
                     Alleen documenttypen die zijn ingericht worden getoond. De rest blijft verborgen (zoals concept-beschikkingen).
                 </div>
             </div>
 
             <!-- Belangrijk om te weten -->
-            <div style="background: #FFF8E1; padding: 1.25rem; border-radius: 8px; border: 1px solid #FFE082; margin-bottom: 1.5rem;">
+            <div style="background: var(--tint-geel); padding: 1.25rem; border-radius: 8px; border: 1px solid #FFE082; margin-bottom: 1.5rem;">
                 <h5 style="color: #F57F17; margin-bottom: 0.5rem;">Belangrijk om te weten</h5>
-                <p style="margin: 0; color: #333;">
+                <p style="margin: 0; color: var(--text);">
                     Op dit moment geldt een documenttype voor <strong>alle zaaktypen</strong>. Als je een documenttype openzet, is het zichtbaar bij elke zaak.
                     Daarom is het belangrijk om <strong>vooraf per zaaktype te bespreken</strong> welke documenttypen zichtbaar moeten zijn.
                 </p>
             </div>
 
             <!-- Toekomst -->
-            <div style="background: #E3F2FD; padding: 1.25rem; border-radius: 8px; border: 1px solid #90CAF9;">
+            <div style="background: var(--tint-blauw); padding: 1.25rem; border-radius: 8px; border: 1px solid #90CAF9;">
                 <h5 style="color: #1565C0; margin-bottom: 0.5rem;">Binnenkort</h5>
-                <p style="margin: 0; color: #333;">
+                <p style="margin: 0; color: var(--text);">
                     Het filter wordt uitgebreid. Straks kun je <strong>per zaaktype</strong> bepalen welke documenttypen zichtbaar zijn op de PIP.
                 </p>
             </div>
@@ -185,36 +169,36 @@
 
         <!-- Test de PIP -->
         <section style="margin-top: 3rem;">
-            <h3>Test de PIP</h3>
+            <h3 id="test-de-pip">Test de PIP</h3>
             <p>Wil je zien hoe de PIP eruitziet? Bekijk de acceptatieomgeving:</p>
             <div class="test-box">
                 <p style="margin-bottom: 0.75rem;"><strong>Testomgeving:</strong> <a href="http://mijn.gemeentewestland.simgroep-acceptatie.nl/" target="_blank" style="color: #44772C;">mijn.gemeentewestland.simgroep-acceptatie.nl</a></p>
-                <p style="margin-bottom: 0.25rem;"><strong>Gebruikersnaam:</strong> <span class="blurred">[verwijderd]</span> <span class="credential-note">(opvragen bij Bob)</span></p>
-                <p style="margin-bottom: 0;"><strong>Wachtwoord:</strong> <span class="blurred">[verwijderd]</span> <span class="credential-note">(opvragen bij Bob)</span></p>
+                <p style="margin-bottom: 0.25rem;"><strong>Gebruikersnaam:</strong> <span class="credential-note">opvragen bij Bob</span></p>
+                <p style="margin-bottom: 0;"><strong>Wachtwoord:</strong> <span class="credential-note">opvragen bij Bob</span></p>
             </div>
             <p style="color: var(--text-light); font-size: 0.9rem;">Let op: de testomgeving is soms niet bereikbaar. Probeer het dan later opnieuw.</p>
         </section>
 
         <!-- Wat is de PIP -->
         <section>
-            <h3>Wat is de PIP?</h3>
+            <h3 id="wat-is-de-pip">Wat is de PIP?</h3>
             <p>De PIP is het digitale loket van Gemeente Westland waar inwoners en bedrijven hun zaken kunnen regelen en volgen.</p>
 
             <div class="features">
                 <div class="feature">
-                    <h4>Mijn Zaken</h4>
+                    <h4 id="mijn-zaken">Mijn Zaken</h4>
                     <p>Overzicht van alle lopende en afgeronde aanvragen met actuele status</p>
                 </div>
                 <div class="feature">
-                    <h4>Mijn Documenten</h4>
+                    <h4 id="mijn-documenten">Mijn Documenten</h4>
                     <p>Documenten uploaden en downloaden, zoals beschikkingen en bijlagen</p>
                 </div>
                 <div class="feature">
-                    <h4>Mijn Gegevens</h4>
+                    <h4 id="mijn-gegevens">Mijn Gegevens</h4>
                     <p>Inzicht in welke persoonsgegevens bij de gemeente bekend zijn</p>
                 </div>
                 <div class="feature">
-                    <h4>Notificaties</h4>
+                    <h4 id="notificaties">Notificaties</h4>
                     <p>Automatische e-mail bij statuswijzigingen van aanvragen</p>
                 </div>
             </div>
@@ -222,13 +206,13 @@
 
         <!-- Hoe ziet de PIP eruit -->
         <section>
-            <h3>Hoe ziet de PIP eruit?</h3>
+            <h3 id="hoe-ziet-de-pip-eruit">Hoe ziet de PIP eruit?</h3>
             <div class="pip-demo">
                 <div class="pip-demo-header">
                     <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
-                    <h4>Mijn Gemeente Westland</h4>
+                    <h4 id="mijn-gemeente-westland">Mijn Gemeente Westland</h4>
                 </div>
-                <div style="display: grid; grid-template-columns: 200px 1fr; gap: 2rem;">
+                <div class="pip-raster">
                     <div class="pip-menu">
                         <div class="pip-menu-item active">Overzicht</div>
                         <div class="pip-menu-item">Mijn Zaken</div>
@@ -238,7 +222,7 @@
                         <div class="pip-menu-item">Instellingen</div>
                     </div>
                     <div class="pip-content">
-                        <h4 style="margin-bottom: 1rem;">Welkom op Mijn Gemeente Westland</h4>
+                        <h4 style="margin-bottom: 1rem;" id="welkom-op-mijn-gemeente-westland">Welkom op Mijn Gemeente Westland</h4>
                         <p>Mijn Gemeente Westland, het digitale loket van uw gemeente. U kunt hier:</p>
                         <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
                             <li>Uw zaken direct regelen</li>
@@ -251,10 +235,10 @@
 
         <!-- Wat ziet de aanvrager -->
         <section class="flow-container">
-            <h3>Wat ziet de aanvrager wel en niet?</h3>
+            <h3 id="wat-ziet-de-aanvrager-wel-en-niet">Wat ziet de aanvrager wel en niet?</h3>
             <div class="cards" style="margin-top: 1rem;">
                 <div class="card" style="cursor: default; border-left: 4px solid #4CAF50;">
-                    <h4>Zichtbaar</h4>
+                    <h4 id="zichtbaar">Zichtbaar</h4>
                     <ul style="margin-left: 1rem; margin-top: 0.5rem;">
                         <li>De aanvraag zelf</li>
                         <li>Eigen uploads</li>
@@ -264,7 +248,7 @@
                     </ul>
                 </div>
                 <div class="card" style="cursor: default; border-left: 4px solid #F44336;">
-                    <h4>Niet zichtbaar</h4>
+                    <h4 id="niet-zichtbaar">Niet zichtbaar</h4>
                     <ul style="margin-left: 1rem; margin-top: 0.5rem;">
                         <li>Concept-beschikkingen</li>
                         <li>Interne notities</li>
@@ -287,7 +271,5 @@
     <footer>
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
-
-    <script src="../js/changelog.js"></script>
 </body>
 </html>
