@@ -6,12 +6,12 @@
     <meta name="color-scheme" content="light dark">
     <title>Beheer en keyusers - Zaaksysteem-keten - Gemeente Westland</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css?v=2.2.0">
-    <link rel="stylesheet" href="../css/site.css?v=2.2.0">
+    <link rel="stylesheet" href="../css/style.css?v=2.3.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.3.0">
 </head>
 <body data-sectie="rol" data-pagina="beheer">
     <div id="zs-kop"></div>
-    <script src="../js/site.js?v=2.2.0"></script>
+    <script src="../js/site.js?v=2.3.0"></script>
 
     <main>
         <h2 id="beheer-en-keyusers">Beheer en keyusers</h2>
@@ -20,7 +20,7 @@
         <div class="zs-kaarten">
             <section class="zs-kaart" id="nalopen">
                 <h3 id="keten-nalopen">Keten nalopen</h3>
-                <p>Kies in de ketentest een lijn en tik op <strong>Nalopen</strong>. Per station krijg je één vraag en een korte test.</p>
+                <p>Kies in de ketentest (testomgeving) een lijn en tik op <strong>Nalopen</strong>. Per station krijg je één vraag en een korte test.</p>
                 <ul>
                     <li><strong>Ja</strong>: het lampje wordt groen, je gaat naar het volgende station.</li>
                     <li><strong>Nee</strong>: het lampje wordt rood en je ziet oorzaak A of B.</li>
@@ -33,16 +33,19 @@
                 <h3 id="storing-voor-iedereen-zichtbaar-maken">Storing voor iedereen zichtbaar maken</h3>
                 <p>Zet het station in het bestand <code>data/storingen.json</code>. Dan ziet iedereen het lampje op rood of oranje.</p>
                 <pre class="zs-code">{ "stations": {
-  "rxe": { "niveau": "storing",
-           "melding": "Certificaat verlopen, leverancier is bezig",
-           "sinds": "2026-12-08" } } }</pre>
-                <p class="klein">Niveaus: ok, letop, storing. Haal de regel weg als het weer werkt.</p>
+    "rxe": { "niveau": "storing",
+             "melding": "Certificaat verlopen",
+             "sinds": "2026-12-08" } },
+  "test": {
+    "dds": { "niveau": "letop",
+             "melding": "Koppeling test-DDS staat aan" } } }</pre>
+                <p class="klein"><code>stations</code> is productie, <code>test</code> is de testomgeving. Niveaus: ok, letop, storing. Haal de regel weg als het weer werkt.</p>
                 <a class="zs-knop licht" href="https://github.com/mailbvandongen-eng/zaaksysteem/edit/main/data/storingen.json" target="_blank" rel="noopener">Bestand bewerken op GitHub</a>
             </section>
 
             <section class="zs-kaart" id="meting">
                 <h3 id="automatische-meting">Automatische meting</h3>
-                <p>Elk kwartier worden de openbare stations gemeten: de website, DigiD, het e-loket (SIMform) en eDiensten. Ook hoe lang het certificaat nog geldig is.</p>
+                <p>Elk kwartier worden de openbare stations van productie gemeten: de website, DigiD, het e-loket (SIMform) en eDiensten. Van de testomgeving: de preproductie-formulieren. Ook hoe lang het certificaat nog geldig is. Alles staat op het <a href="../status.html">dashboard</a>.</p>
                 <ul>
                     <li>Oranje: certificaat verloopt binnen 30 dagen, of het station is traag.</li>
                     <li>Rood: geen antwoord, foutmelding of certificaat afgekeurd.</li>

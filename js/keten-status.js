@@ -45,31 +45,52 @@ function beoordeelMeting(m) {
     return { niveau: 'ok', melding: 'Werkt' };
 }
 
-// Alle bronnen samenvoegen tot één lampje per station.
-// bronnen = { auto, intern, handmatig, checks }
-//   checks = { stationId: { uitkomst: 'ja' | 'nee', tijd } } — de check van beheer/keyuser op dit toestel
-// Voorrang: melding van beheer > ernstigste van (check, meting). Een check telt 24 uur.
-function bepaalLampjes(stations, bronnen, nu) {
+// Waar de lampjes vandaan komen (gedeeld door ketentest en dashboard).
+const KETEN_BRONNEN = {
+    auto: 'https://raw.githubusercontent.com/mailbvandongen-eng/zaaksysteem/status/status.json',
+    intern: 'https://raw.githubusercontent.com/mailbvandongen-eng/zaaksysteem/status/status-intern.json',
+    handmatig: 'data/storingen.json'
+};
+
+// Alle bronnen samenvoegen tot één lampje per station, voor één omgeving.
+// omgeving: 'prod' of 'test'
+// bronnen = { auto, intern, handmatig, checks, browser }
+//   auto/intern: { gecontroleerd, stations: {..productie..}, test: {..test..} }
+//   handmatig:   { stations: {..productie..}, test: {..test..} }
+//   checks:      { stationId: { uitkomst: 'ja' | 'nee', tijd } } — eigen nalopen in de ketentest (alleen test)
+//   browser:     { stationId: { bereikbaar: bool, tijd } } — de browser van de bezoeker (alleen test)
+// Voorrang: melding van beheer > ernstigste van (check, meting) > browser.
+function bepaalLampjes(stations, bronnen, nu, omgeving) {
     nu = nu || new Date();
     bronnen = bronnen || {};
-    const hand = (bronnen.handmatig && bronnen.handmatig.stations) || {};
-    const checks = bronnen.checks || {};
+    const test = omgeving === 'test';
+    const deel = b => b && (test ? b.test : b.stations);
+    const hand = deel(bronnen.handmatig) || {};
+    const checks = test ? (bronnen.checks || {}) : {};
+    const browser = test ? (bronnen.browser || {}) : {};
     const minuten = t => (nu - new Date(t)) / 60000;
     const isVers = b => b && b.gecontroleerd && minuten(b.gecontroleerd) <= KETEN_GRENS.oudMinuten;
     const uit = {};
 
     for (const [id, st] of Object.entries(stations)) {
         if (st.controle === 'geen') { uit[id] = { niveau: 'geen' }; continue; }
-        let l = { niveau: 'onbekend', bron: null, melding: st.controle === 'auto' ? 'Nog geen meting' : 'Nog niet nagelopen' };
+        let l = { niveau: 'onbekend', bron: null, melding: test ? 'Nog niet nagelopen' : 'Niet gemeten' };
+
+        const br = browser[id];
+        if (br && br.bereikbaar) l = { niveau: 'ok', bron: 'browser', melding: 'Bereikbaar vanaf dit netwerk', gecontroleerd: br.tijd };
+        else if (br) l.melding = 'Niet bereikbaar vanaf hier. Werkt alleen binnen het netwerk van Westland.';
 
         for (const [naam, b] of [['automatisch', bronnen.auto], ['intern', bronnen.intern]]) {
-            const m = b && b.stations && b.stations[id];
+            const m = deel(b) && deel(b)[id];
             if (!m) continue;
             if (!isVers(b)) {
-                l = { niveau: 'onbekend', bron: naam, meting: m, gecontroleerd: b.gecontroleerd, melding: 'Laatste meting is te oud' };
+                if (l.bron !== 'browser') l = { niveau: 'onbekend', bron: naam, meting: m, gecontroleerd: b.gecontroleerd, melding: 'Laatste meting is te oud' };
                 continue;
             }
-            l = Object.assign({ bron: naam, meting: m, gecontroleerd: b.gecontroleerd }, beoordeelMeting(m));
+            const r = Object.assign({ bron: naam, meting: m, gecontroleerd: b.gecontroleerd }, beoordeelMeting(m));
+            if (test && m.http === 403 && r.niveau === 'ok') r.melding = 'Server antwoordt; alleen open binnen het netwerk van Westland';
+            if (l.bron !== 'browser' || NIVEAU_ERNST[r.niveau] > NIVEAU_ERNST.ok) l = r;
+            else l = Object.assign({}, l, { meting: m });
         }
 
         const c = checks[id];
@@ -88,6 +109,23 @@ function bepaalLampjes(stations, bronnen, nu) {
         }
         uit[id] = l;
     }
+    return uit;
+}
+
+// Browser: probeer de testadressen (testBrowser). Alleen "bereikbaar" of "niet bereikbaar";
+// de browser kan geen statuscode of certificaat lezen van een andere site.
+async function browserCheck(stations, wachtMs) {
+    const uit = {};
+    await Promise.all(Object.entries(stations).filter(([, s]) => s.testBrowser).map(async ([id, s]) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), wachtMs || 6000);
+        try {
+            await fetch(s.testBrowser, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+            uit[id] = { bereikbaar: true, tijd: new Date().toISOString() };
+        } catch (e) {
+            uit[id] = { bereikbaar: false, tijd: new Date().toISOString() };
+        } finally { clearTimeout(t); }
+    }));
     return uit;
 }
 
@@ -125,4 +163,4 @@ function samenvatting(stations, lampjes) {
     return { telling, problemen };
 }
 
-if (typeof module !== 'undefined') module.exports = { KETEN_GRENS, legUit, beoordeelMeting, bepaalLampjes, hinderOpLijn, hinderOveral, samenvatting };
+if (typeof module !== 'undefined') module.exports = { KETEN_GRENS, KETEN_BRONNEN, browserCheck, legUit, beoordeelMeting, bepaalLampjes, hinderOpLijn, hinderOveral, samenvatting };

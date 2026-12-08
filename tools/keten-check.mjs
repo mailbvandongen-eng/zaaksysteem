@@ -2,8 +2,8 @@
 // Controleert de stations van de ketenkaart: antwoordt het adres, hoe snel, en hoe lang is het certificaat nog geldig?
 //
 // Gebruik:
-//   node tools/keten-check.mjs                       → openbare stations uit js/keten-data.js (controle: 'auto')
-//   node tools/keten-check.mjs --config intern.json  → eigen lijst { "stationId": "https://..." } (meetpunt ICT)
+//   node tools/keten-check.mjs                       → stations uit js/keten-data.js: url (productie) en testUrl (test)
+//   node tools/keten-check.mjs --config intern.json  → eigen lijst (meetpunt ICT), zie docs/meetpunt-ict.md
 //   --out status.json                                → schrijf naar bestand in plaats van scherm
 import tls from 'node:tls';
 import fs from 'node:fs';
@@ -56,13 +56,24 @@ export async function meet(url) {
 async function main() {
     const args = process.argv.slice(2);
     const arg = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-    let lijst;
-    if (arg('--config')) lijst = JSON.parse(fs.readFileSync(arg('--config'), 'utf8'));
-    else lijst = Object.fromEntries(Object.entries(KETEN_STATIONS).filter(([, s]) => s.controle === 'auto').map(([id, s]) => [id, s.url]));
-
-    const stations = {};
-    await Promise.all(Object.entries(lijst).map(async ([id, url]) => { stations[id] = await meet(url); }));
-    const uit = JSON.stringify({ gecontroleerd: new Date().toISOString(), bron: arg('--bron') || 'github-actions', stations }, null, 2) + '\n';
+    const meetAlles = async lijst => {
+        const uit = {};
+        await Promise.all(Object.entries(lijst).map(async ([id, url]) => { uit[id] = await meet(url); }));
+        return uit;
+    };
+    let stations, test;
+    if (arg('--config')) {
+        // Meetpunt ICT: { "stationId": "https://..." } of { "stations": {..}, "test": {..} }
+        const c = JSON.parse(fs.readFileSync(arg('--config'), 'utf8'));
+        const plat = !c.stations && !c.test;
+        stations = await meetAlles(plat ? c : (c.stations || {}));
+        test = await meetAlles(plat ? {} : (c.test || {}));
+    } else {
+        const kies = veld => Object.fromEntries(Object.entries(KETEN_STATIONS).filter(([, s]) => s[veld]).map(([id, s]) => [id, s[veld]]));
+        stations = await meetAlles(kies('url'));
+        test = await meetAlles(kies('testUrl'));
+    }
+    const uit = JSON.stringify({ gecontroleerd: new Date().toISOString(), bron: arg('--bron') || 'github-actions', stations, test }, null, 2) + '\n';
     if (arg('--out')) fs.writeFileSync(arg('--out'), uit); else process.stdout.write(uit);
 }
 

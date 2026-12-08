@@ -101,7 +101,8 @@ test('bepaalLampjes: voorrang beheer > intern > automatisch, en oude meting word
     assert.equal(l.website.niveau, 'letop');
     assert.equal(l.rxe.niveau, 'storing'); assert.equal(l.rxe.bron, 'intern');
     assert.equal(l.suite4sd.niveau, 'onbekend');
-    assert.match(l.suite4sd.melding, /niet nagelopen/);
+    assert.match(l.suite4sd.melding, /Niet gemeten/);
+    assert.match(K.bepaalLampjes(S, {}, nu, 'test').suite4sd.melding, /niet nagelopen/);
     assert.equal(l.inwoner.niveau, 'geen');
     const oud = K.bepaalLampjes(S, { auto: { ...auto, gecontroleerd: '2026-12-08T08:00:00Z' } }, nu);
     assert.equal(oud.digid.niveau, 'onbekend');
@@ -123,8 +124,38 @@ test('hinder: alles na een storing op de lijn, niet ervoor en niet op een zijtak
     assert.ok(!K.hinderOpLijn(aanvr, l2).has('digid'));
 });
 
+test('productie en test zijn gescheiden: checks en browser tellen alleen voor test', () => {
+    const nu = new Date('2026-12-08T12:00:00Z');
+    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: { simform: { http: 200, certDagen: 100 } }, test: { simform: { http: 403, certDagen: 135 } } };
+    const b = { auto, checks: { rxe: { uitkomst: 'nee', tijd: '2026-12-08T11:00:00Z' } }, browser: { pip: { bereikbaar: true, tijd: '2026-12-08T11:59:00Z' } },
+        handmatig: { stations: { corsa: { niveau: 'storing' } }, test: { dds: { niveau: 'letop' } } } };
+    const p = K.bepaalLampjes(S, b, nu, 'prod'), t = K.bepaalLampjes(S, b, nu, 'test');
+    assert.equal(p.rxe.niveau, 'onbekend'); assert.equal(t.rxe.niveau, 'storing');
+    assert.equal(p.pip.niveau, 'onbekend'); assert.equal(t.pip.niveau, 'ok'); assert.equal(t.pip.bron, 'browser');
+    assert.equal(p.corsa.niveau, 'storing'); assert.equal(t.corsa.niveau, 'onbekend');
+    assert.equal(p.dds.niveau, 'onbekend'); assert.equal(t.dds.niveau, 'letop');
+    assert.equal(t.simform.niveau, 'ok'); assert.match(t.simform.melding, /alleen open binnen het netwerk/);
+    const buiten = K.bepaalLampjes(S, { browser: { pip: { bereikbaar: false, tijd: nu.toISOString() } } }, nu, 'test');
+    assert.equal(buiten.pip.niveau, 'onbekend', 'buiten het netwerk nooit rood');
+    assert.match(buiten.pip.melding, /binnen het netwerk van Westland/);
+});
+
+test('storingswijzer: elk symptoom verwijst naar bestaande stations op een bestaande lijn', () => {
+    const { STORINGEN } = require('../js/data-storingen.js');
+    assert.ok(STORINGEN.length >= 8);
+    for (const st of STORINGEN) {
+        assert.ok(L.some(l => l.id === st.lijn), st.id);
+        for (const id of st.stations) assert.ok(S[id], st.id + ' → ' + id);
+    }
+});
+
+test('testgegevens bevatten geen wachtwoord', () => {
+    const { KETEN_TESTINFO } = require('../js/keten-data.js');
+    assert.ok(!/wachtwoord\s*[:=]|Duckstad/i.test(JSON.stringify(KETEN_TESTINFO)));
+});
+
 test('DDS valt uit → hinder bij alle gevoede systemen, op elke lijn', () => {
-    const l = K.bepaalLampjes(S, { checks: { dds: { uitkomst: 'nee', tijd: new Date().toISOString() } } }, new Date());
+    const l = K.bepaalLampjes(S, { checks: { dds: { uitkomst: 'nee', tijd: new Date().toISOString() } } }, new Date(), 'test');
     assert.equal(l.dds.niveau, 'storing');
     const h = K.hinderOveral(L, l);
     for (const id of ['centricbz', 'suite4sd', 'rxe', 'simform']) assert.ok(h.has(id), id);
@@ -133,16 +164,16 @@ test('DDS valt uit → hinder bij alle gevoede systemen, op elke lijn', () => {
 test('eigen check: ja = groen, nee = rood, ouder dan een dag telt niet, meting die erger is wint', () => {
     const nu = new Date('2026-12-08T12:00:00Z');
     const vers = '2026-12-08T11:00:00Z', oud = '2026-12-06T11:00:00Z';
-    let l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers }, corsa: { uitkomst: 'nee', tijd: vers }, kofax: { uitkomst: 'ja', tijd: oud } } }, nu);
+    let l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers }, corsa: { uitkomst: 'nee', tijd: vers }, kofax: { uitkomst: 'ja', tijd: oud } } }, nu, 'test');
     assert.equal(l.rxe.niveau, 'ok'); assert.equal(l.rxe.bron, 'check');
     assert.equal(l.corsa.niveau, 'storing');
     assert.equal(l.kofax.niveau, 'onbekend'); assert.match(l.kofax.melding, /ouder dan een dag/);
-    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: { website: { http: 200, certDagen: 12 } } };
-    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'ja', tijd: vers } } }, nu);
+    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: {}, test: { website: { http: 200, certDagen: 12 } } };
+    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'ja', tijd: vers } } }, nu, 'test');
     assert.equal(l.website.niveau, 'letop', 'certificaat bijna verlopen blijft zichtbaar');
-    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'nee', tijd: vers } } }, nu);
+    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'nee', tijd: vers } } }, nu, 'test');
     assert.equal(l.website.niveau, 'storing');
-    l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers } }, handmatig: { stations: { rxe: { niveau: 'storing', melding: 'onderhoud' } } } }, nu);
+    l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers } }, handmatig: { test: { rxe: { niveau: 'storing', melding: 'onderhoud' } } } }, nu, 'test');
     assert.equal(l.rxe.niveau, 'storing', 'melding van beheer gaat voor');
 });
 

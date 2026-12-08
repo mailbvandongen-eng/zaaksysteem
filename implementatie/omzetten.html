@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Wat verandert er - Zaaksysteem-keten - Gemeente Westland</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css?v=2.3.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.3.0">
+</head>
+<body data-sectie="aansluiten" data-pagina="omzetten">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.3.0"></script>
+
+    <main>
+        <h2 id="wat-verandert-er-als-een-proces-wordt-aangesloten">Wat verandert er als een proces wordt aangesloten?</h2>
+        <p class="zs-intro">Bij aansluiten op het zaaksysteem verhuist het proces van Corsa naar Rx.Enterprise. Daar hangt meer aan vast dan je denkt. Vink af wat geregeld is; dat blijft bewaard op dit toestel.</p>
+        <p class="klein" id="om-telling"></p>
+        <ol class="om-lijst">
+            <li class="om-punt" id="dossier">
+                <label class="om-vink"><input type="checkbox" data-punt="dossier"><span>Dossier en documenten</span></label>
+                <div class="om-wissel"><span class="om-was">Corsa</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Rx.Enterprise</span></div>
+                <p>Nieuwe zaken van dit zaaktype komen alleen nog in Rx.Enterprise. Oude dossiers blijven in Corsa tot ze zijn opgeschoond volgens de richtlijnen van Informatiebeheer.</p>
+                <p class="klein">Wie: Proceseigenaar, Informatiebeheer</p>
+            </li>
+            <li class="om-punt" id="scannen">
+                <label class="om-vink"><input type="checkbox" data-punt="scannen"><span>Scannen</span></label>
+                <div class="om-wissel"><span class="om-was">Kofax naar Corsa</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Dyanix naar de werkvoorraad in Rx.Enterprise</span></div>
+                <p>Test of gescande stukken in de juiste werkvoorraad komen en aan het bestaande dossier kunnen worden toegevoegd.</p>
+                <p class="klein">Wie: Team Registratie</p>
+            </li>
+            <li class="om-punt" id="werkvoorraad">
+                <label class="om-vink"><input type="checkbox" data-punt="werkvoorraad"><span>Werkvoorraad beheren</span></label>
+                <div class="om-wissel"><span class="om-was">Mensen die de werkvoorraad in Corsa beheren</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Mensen die de werkvoorraad in Rx.Enterprise beheren</span></div>
+                <p>Wijs vóór livegang aan wie de werkvoorraad in Rx.Enterprise beheert en toewijst aan behandelaars. Leg de namen vast.</p>
+                <p class="klein">Wie: Proceseigenaar, afdeling</p>
+            </li>
+            <li class="om-punt" id="bericht">
+                <label class="om-vink"><input type="checkbox" data-punt="bericht"><span>Bericht aan de inwoner</span></label>
+                <div class="om-wissel"><span class="om-was">Brief</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Notificatie vanuit het zaaksysteem</span></div>
+                <p>Er hoeven geen brieven meer te worden verstuurd. Notificaties worden per zaaktype ingericht; test of ze aankomen.</p>
+                <p class="klein">Wie: FB Zaaksysteem</p>
+            </li>
+            <li class="om-punt" id="pip">
+                <label class="om-vink"><input type="checkbox" data-punt="pip"><span>Zichtbaar op de PIP</span></label>
+                <div class="om-wissel"><span class="om-pijl">Nieuw:</span><span class="om-wordt">Zaak en gekozen documenttypen op de PIP</span></div>
+                <p>Bespreek per zaaktype welke documenttypen de inwoner mag zien en laat die openzetten in Enable-U. Niks ingericht is niks zichtbaar.</p>
+                <p class="klein">Wie: Proceseigenaar, FB SIMform/PIP</p>
+            </li>
+            <li class="om-punt" id="aanvullen">
+                <label class="om-vink"><input type="checkbox" data-punt="aanvullen"><span>Stukken nasturen</span></label>
+                <div class="om-wissel"><span class="om-was">Papier</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Via de PIP, en papier blijft mogelijk</span></div>
+                <p>De inwoner kan aanvullen via de PIP. Papier inleveren moet ook blijven kunnen: balie → postkamer → Dyanix → werkvoorraad in Rx.Enterprise. Maak hier werkafspraken over met Postregistratie.</p>
+                <p class="klein">Wie: Team Registratie, balie</p>
+            </li>
+            <li class="om-punt" id="formulier">
+                <label class="om-vink"><input type="checkbox" data-punt="formulier"><span>Formulier</span></label>
+                <div class="om-wissel"><span class="om-was">E-mailformulier of los formulier</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Zaakgericht formulier dat aflevert in Rx.Enterprise</span></div>
+                <p>Het formulier levert de aanvraag direct af bij Rx.Enterprise. Test met test-DigiD op preproductie.</p>
+                <p class="klein">Wie: FB SIMform/PIP</p>
+            </li>
+            <li class="om-punt" id="afhandel">
+                <label class="om-vink"><input type="checkbox" data-punt="afhandel"><span>Koppeling met het afhandelsysteem</span></label>
+                <div class="om-wissel"><span class="om-pijl">Nieuw:</span><span class="om-wordt">Zaak en status gaan over ZS-DMS/StUF</span></div>
+                <p>Richt het zaaktype in het afhandelsysteem in en test of statussen heen en weer gaan. Let op certificaten en adressen (endpoints).</p>
+                <p class="klein">Wie: FB afhandelsysteem</p>
+            </li>
+            <li class="om-punt" id="kcc">
+                <label class="om-vink"><input type="checkbox" data-punt="kcc"><span>KCC</span></label>
+                <div class="om-wissel"><span class="om-was">Zoeken in het afhandelsysteem</span><span class="om-pijl" aria-hidden="true">→</span><span class="om-wordt">Zaak, status en behandelaar in Rx.Front</span></div>
+                <p>Test of de zaak zichtbaar is in Rx.Front en informeer het KCC vóór livegang.</p>
+                <p class="klein">Wie: KCC</p>
+            </li>
+            <li class="om-punt" id="testen">
+                <label class="om-vink"><input type="checkbox" data-punt="testen"><span>Testen</span></label>
+                <div class="om-wissel"><span class="om-pijl">Nieuw:</span><span class="om-wordt">Ketentest in de testomgeving, FAT en GAT</span></div>
+                <p>Loop de keten na in de testomgeving (ketentest) met de testpersonen. Daarna de acceptatietests: FAT door Functioneel Beheer, GAT door keyusers en behandelaars.</p>
+                <p class="klein">Wie: FB, keyusers</p>
+            </li>
+        </ol>
+        <p><button class="zs-knop licht" id="om-wis">Vinkjes wissen</button>
+           <a class="zs-knop licht" href="stappenplan.html">Naar het stappenplan</a></p>
+    </main>
+
+    <footer></footer>
+    <script>
+    (function () {
+        const SLEUTEL = 'om-vinkjes';
+        let v = {};
+        try { v = JSON.parse(localStorage.getItem(SLEUTEL) || '{}') || {}; } catch (e) {}
+        const vakjes = [...document.querySelectorAll('.om-vink input')];
+        const tel = () => {
+            const n = vakjes.filter(x => x.checked).length;
+            document.getElementById('om-telling').textContent = n + ' van ' + vakjes.length + ' geregeld';
+            vakjes.forEach(x => x.closest('.om-punt').classList.toggle('klaar', x.checked));
+        };
+        vakjes.forEach(x => {
+            x.checked = !!v[x.dataset.punt];
+            x.addEventListener('change', () => { v[x.dataset.punt] = x.checked; try { localStorage.setItem(SLEUTEL, JSON.stringify(v)); } catch (e) {} tel(); });
+        });
+        document.getElementById('om-wis').addEventListener('click', () => { v = {}; vakjes.forEach(x => x.checked = false); try { localStorage.removeItem(SLEUTEL); } catch (e) {} tel(); });
+        tel();
+    })();
+    </script>
+</body>
+</html>

@@ -80,7 +80,7 @@ test('geen inloggegevens of interne adressen in de openbare site', () => {
 });
 
 test('elke pagina gebruikt de gedeelde opbouw', () => {
-    for (const p of ['index.html', 'keten.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
+    for (const p of ['index.html', 'keten.html', 'status.html', 'storing.html', 'implementatie/omzetten.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
         'componenten/pip.html', 'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html',
         'naslag/zaaktypen.html', 'naslag/begrippen.html']) {
         const s = fs.readFileSync(path.join(root, p), 'utf8');

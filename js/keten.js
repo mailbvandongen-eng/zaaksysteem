@@ -2,11 +2,7 @@
 (function () {
     'use strict';
 
-    const BRONNEN = {
-        auto: 'https://raw.githubusercontent.com/mailbvandongen-eng/zaaksysteem/status/status.json',
-        intern: 'https://raw.githubusercontent.com/mailbvandongen-eng/zaaksysteem/status/status-intern.json',
-        handmatig: 'data/storingen.json'
-    };
+    const BRONNEN = KETEN_BRONNEN;
     const CACHE_SLEUTEL = 'kt-bronnen';
     const LIJN_SLEUTEL = 'kt-lijn';
     const CHECK_SLEUTEL = 'kt-checks';
@@ -47,7 +43,8 @@
         lampjes: {},
         lijn: null,
         rit: {}, // lijnId → { rit: index, stap: index } of { nalopen: true, stap, nee: bool, klaar: bool }
-        checks: {}
+        checks: {},
+        browser: {}
     };
 
     const $ = id => document.getElementById(id);
@@ -100,7 +97,7 @@
 
     // ---------- Tekenen ----------
     function teken() {
-        staat.lampjes = bepaalLampjes(STATIONS, Object.assign({}, staat.bronnen, { checks: staat.checks }), new Date());
+        staat.lampjes = bepaalLampjes(STATIONS, Object.assign({}, staat.bronnen, { checks: staat.checks, browser: staat.browser }), new Date(), 'test');
         staat.hinder = hinderOveral(LIJNEN, staat.lampjes);
         tekenKop();
         tekenTabs();
@@ -459,6 +456,7 @@
             else if (l.bron === 'check') bron = 'Zelf gecheckt om ' + tijd(l.check.tijd);
             else if (l.bron === 'automatisch' && l.gecontroleerd) bron = 'Automatische meting om ' + tijd(l.gecontroleerd);
             else if (l.bron === 'intern' && l.gecontroleerd) bron = 'Meetpunt gemeente om ' + tijd(l.gecontroleerd);
+            else if (l.bron === 'browser' && l.gecontroleerd) bron = 'Gecontroleerd door je browser om ' + tijd(l.gecontroleerd);
             const toonMelding = l.melding && l.melding !== titel && l.bron !== 'check';
             lampblok = `<div class="lampblok"><span class="kt-sein ${l.niveau || 'onbekend'}"></span>
                 <div><strong>${titel}</strong>${toonMelding ? esc(l.melding) : ''}${bron ? `<br><small>${esc(bron)}</small>` : ''}</div></div>`;
@@ -510,6 +508,27 @@
         }));
     }
 
+    // ---------- Testgegevens ----------
+    function tekenTestinfo() {
+        const h = $('kt-testinfo');
+        if (!h || typeof KETEN_TESTINFO === 'undefined') return;
+        const T = KETEN_TESTINFO;
+        const link = ([naam, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(naam)}</a>`;
+        h.innerHTML = `
+            <summary>Testomgeving: formulieren, PIP en testpersonen</summary>
+            <div class="inhoud">
+                <p class="klein">Deze adressen werken alleen binnen het netwerk van Westland.</p>
+                <dl>
+                    <dt>Formulieren (preproductie)</dt><dd>${T.formulieren.map(link).join('<br>')}</dd>
+                    <dt>PIP</dt><dd>${link(T.pip)}</dd>
+                    <dt>Testpersonen</dt><dd>${esc(T.personen)}</dd>
+                    <dt>Let op</dt><dd>Gooi je testpersonen weg in Burgerzaken-test terwijl de koppeling test-DDS aan staat, dan verdwijnen ze uit alle gekoppelde testsystemen.</dd>
+                </dl>
+                <p class="kt-kopje">Bevindingen</p>
+                <ul>${T.bevindingen.map(([d, t]) => `<li><span class="klein">${datum(d)}:</span> ${esc(t)}</li>`).join('')}</ul>
+            </div>`;
+    }
+
     // ---------- Start ----------
     function start() {
         const uitHash = location.hash.replace('#', '');
@@ -528,6 +547,8 @@
 
         teken();
         laad();
+        browserCheck(STATIONS).then(b => { staat.browser = b; herteken(); });
+        tekenTestinfo();
 
         // Link vanuit zoeken of naslag: ?station=rxe opent dat station
         const gevraagd = new URLSearchParams(location.search).get('station');

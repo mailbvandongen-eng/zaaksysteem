@@ -4,6 +4,18 @@
 
 const changelog = [
     {
+        versie: "2.3.0",
+        datum: "2026-12-08",
+        wijzigingen: [
+            "Nieuw dashboard: productie en test naast elkaar, per station een lampje",
+            "De ketentest gaat nu alleen over de testomgeving, met de testformulieren, de PIP-test en de testpersonen erbij",
+            "Binnen het netwerk van Westland controleert je eigen browser of de PIP-testomgeving bereikbaar is",
+            "Nieuw: Storing zoeken. Begin bij wat je ziet en loop de stations in volgorde na",
+            "Nieuw: Wat verandert er als een proces wordt aangesloten, als afvinklijst",
+            "Op de lijn Aanvullen staan nu ook de balie en het nasturen via de PIP"
+        ]
+    },
+    {
         versie: "2.2.0",
         datum: "2026-12-08",
         wijzigingen: [

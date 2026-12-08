@@ -7,6 +7,11 @@
 //   'check' → alleen via de check van beheer/keyuser (Doet het het? ja/nee)
 //   'geen'  → geen lampje (mensen, kanalen, wissels)
 // check: { vraag, test, oorzaken: [..] } — oorzaken zijn een eerste versie, nog na te kijken door Bob.
+//
+// Twee omgevingen: productie (url) en test (testUrl). De ketentest (keten.html) is alleen voor de testomgeving;
+// het dashboard (status.html) toont beide naast elkaar.
+//   testUrl     → server meet elk kwartier van buitenaf (antwoordt de server, certificaat)
+//   testBrowser → de browser van de bezoeker probeert het adres; lukt alleen binnen het netwerk van Westland
 
 const KETEN_AANGESLOTEN_BZ = 9; // aantal BZ-producten in Rx.Enterprise (Bob, 8-12-2026); test bewaakt dat dit gelijk is aan js/data-zaaktypen.js
 
@@ -14,6 +19,8 @@ const KETEN_STATIONS = {
     // ---- kanalen en mensen ----
     post:        { naam: 'Post en e-mail', type: 'kanaal', controle: 'geen',
                    wat: 'Documenten die per post of e-mail binnenkomen. De inwoner wil iets aanvullen.' },
+    balie:       { naam: 'Balie', type: 'kanaal', controle: 'geen',
+                   wat: 'De inwoner levert papieren stukken in aan de balie. Die gaan naar de postkamer van Team Registratie.' },
     telefoon:    { naam: 'Telefonie (KCC)', type: 'kanaal', controle: 'geen',
                    wat: 'De inwoner belt met een vraag.' },
     inwoner:     { naam: 'Inwoner of bedrijf', type: 'kanaal', controle: 'geen',
@@ -60,6 +67,7 @@ const KETEN_STATIONS = {
                             oorzaken: ['De dagelijkse update vanuit de BRP is mislukt.', 'De koppeling van DDS naar dit ene systeem staat uit of werkt niet.'] } },
     simform:     { naam: 'SIMform', leverancier: 'SIMgroep', type: 'systeem', controle: 'auto',
                    url: 'https://loket.gemeentewestland.nl/',
+                   testUrl: 'https://preproductie.gemeentewestland.nl/',
                    wat: 'Formulieren op het e-loket. De aanvraag gaat direct naar Rx.Enterprise. Gebruikt BRP-gegevens via DDS.',
                    check: { vraag: 'Kun je een formulier invullen en versturen?', test: 'Vul een testformulier in op het e-loket (acceptatie) en verstuur het.',
                             oorzaken: ['Storing bij SIMgroep.', 'Het formulier wordt niet afgeleverd bij Rx.Enterprise: certificaat of adres (endpoint) van de koppeling.'] } },
@@ -101,6 +109,7 @@ const KETEN_STATIONS = {
                    check: { vraag: 'Komt de testzaak op de PIP?', test: 'Open de testzaak op de PIP en kijk of status en documenten kloppen.',
                             oorzaken: ['Certificaat of adres (endpoint) tussen Rx.Enterprise en Enable-U.', 'Zaaktype of documenttype niet ingericht: niks ingericht is niks zichtbaar. Dan is het een instelling, geen storing.'] } },
     pip:         { naam: 'Centrale PIP', leverancier: 'SIMgroep', type: 'systeem', controle: 'check',
+                   testBrowser: 'https://mijn.gemeentewestland.simgroep-acceptatie.nl/',
                    wat: 'Persoonlijke Internet Pagina: de inwoner ziet de eigen zaken en kan stukken toevoegen. Leest uit dezelfde database als Rx.Front.',
                    check: { vraag: 'Kun je inloggen op de PIP en een stuk toevoegen?', test: 'Log in met een test-DigiD, open de testzaak en upload een testdocument.',
                             oorzaken: ['Inloggen lukt niet: kijk bij DigiD.', 'Zaak of upload komt niet door: kijk bij Enable-U.'] } },
@@ -116,21 +125,37 @@ const KETEN_LIJNEN = [
         id: 'aanvullen', naam: 'Aanvullen', vraag: 'Ik wil iets aanvullen', kleur: '#6D4C41',
         knopen: [
             { s: 'post', r: 0, t: 0 },
-            { s: 'teamreg', r: 1, t: 0 },
-            { s: 'aangesloten', r: 2, t: 0 },
-            { s: 'dyanix', r: 3, t: 0, sub: 'ja' },
-            { s: 'rxe', r: 4, t: 0, sub: 'werkvoorraad BZ / SD' },
+            { s: 'balie', r: 1, t: 1 },
+            { s: 'teamreg', r: 2, t: 0, sub: 'postkamer' },
+            { s: 'aangesloten', r: 3, t: 0 },
+            { s: 'dyanix', r: 4, t: 0, sub: 'ja' },
             { s: 'kofax', r: 5, t: 1, sub: 'nee' },
-            { s: 'corsa', r: 6, t: 1, sub: 'werkvoorraad BZ / SD' }
+            { s: 'corsa', r: 6, t: 1, sub: 'werkvoorraad BZ / SD' },
+            { s: 'pip', r: 7, t: 2, sub: 'aangesloten: stuk uploaden' },
+            { s: 'enableu', r: 8, t: 2 },
+            { s: 'rxe', r: 9, t: 0, sub: 'werkvoorraad BZ / SD' }
         ],
-        verbindingen: [['post','teamreg'],['teamreg','aangesloten'],['aangesloten','dyanix'],['dyanix','rxe'],['aangesloten','kofax'],['kofax','corsa']],
+        verbindingen: [['post','teamreg'],['balie','teamreg'],['teamreg','aangesloten'],['aangesloten','dyanix'],['dyanix','rxe'],
+            ['aangesloten','kofax'],['kofax','corsa'],['pip','enableu'],['enableu','rxe']],
         ritten: [
             { naam: 'Brief, zaaktype aangesloten', stops: [
                 ['post', 'Een inwoner stuurt per post een stuk na voor een lopende aanvraag.'],
-                ['teamreg', 'Team Registratie opent de brief.'],
+                ['teamreg', 'Team Registratie opent de brief in de postkamer.'],
                 ['aangesloten', 'Het zaaktype is aangesloten op het zaaksysteem: ja.'],
                 ['dyanix', 'De brief gaat door de Dyanix-scanner.'],
                 ['rxe', 'De scan komt in de werkvoorraad BZ of SD in Rx.Enterprise, bij de zaak.']
+            ] },
+            { naam: 'Papier aan de balie', stops: [
+                ['balie', 'Een inwoner levert een stuk in aan de balie. Ook bij aangesloten zaaktypen moet dat kunnen.'],
+                ['teamreg', 'De balie geeft het stuk aan de postkamer van Team Registratie.'],
+                ['aangesloten', 'Het zaaktype is aangesloten: ja.'],
+                ['dyanix', 'Het stuk gaat door de Dyanix-scanner.'],
+                ['rxe', 'De scan komt in de werkvoorraad in Rx.Enterprise.']
+            ] },
+            { naam: 'Stuk nasturen via de PIP', stops: [
+                ['pip', 'Bij een aangesloten zaaktype kan de inwoner een stuk ook zelf uploaden op de PIP.'],
+                ['enableu', 'Enable-U geeft het stuk door.'],
+                ['rxe', 'Het stuk staat direct bij de zaak in Rx.Enterprise. Geen scanner nodig.']
             ] },
             { naam: 'Brief, zaaktype niet aangesloten', stops: [
                 ['post', 'Er komt een brief binnen voor een proces dat nog niet zaakgericht werkt.'],
@@ -258,4 +283,18 @@ const KETEN_LIJNEN = [
     }
 ];
 
-if (typeof module !== 'undefined') module.exports = { KETEN_STATIONS, KETEN_LIJNEN, KETEN_AANGESLOTEN_BZ };
+// Testomgeving: wat je nodig hebt om de keten na te lopen. Geen wachtwoorden in deze openbare site.
+const KETEN_TESTINFO = {
+    formulieren: [
+        ['Wmo-melding (DigiD)', 'https://preproductie.gemeentewestland.nl/form/wmo-melding-digid/informatie-vooraf-0'],
+        ['IP-klacht', 'https://preproductie.gemeentewestland.nl/form/ip-klacht/uw-gegevens-1-1']
+    ],
+    pip: ['Mijn Westland test (PIP)', 'https://mijn.gemeentewestland.simgroep-acceptatie.nl/'],
+    personen: 'Testpersonen van de familie Duck, met test-DigiD. Inloggegevens: opvragen bij Bob.',
+    bevindingen: [
+        ['2026-11-26', 'Inloggen met test-DigiD op het preproductie-formulier werkt.'],
+        ['2026-11-26', 'eDiensten-test: Donald Duck heeft geen gegevens, Katrien Duck wel. Op de PIP-test werkt Donald Duck wel.']
+    ]
+};
+
+if (typeof module !== 'undefined') module.exports = { KETEN_STATIONS, KETEN_LIJNEN, KETEN_AANGESLOTEN_BZ, KETEN_TESTINFO };

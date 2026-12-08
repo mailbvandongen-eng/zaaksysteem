@@ -50,5 +50,15 @@
       "certDagen": 187,
       "certUitgever": "Sectigo Limited"
     }
+  },
+  "test": {
+    "simform": {
+      "url": "https://preproductie.gemeentewestland.nl/",
+      "http": 403,
+      "ms": 120,
+      "certTot": "2027-04-22T23:59:59.000Z",
+      "certDagen": 135,
+      "certUitgever": "DigiCert Inc"
+    }
   }
 }

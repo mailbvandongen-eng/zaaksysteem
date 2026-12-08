@@ -6,19 +6,20 @@
     <meta name="color-scheme" content="light dark">
     <title>Ketentest - Zaaksysteem-keten - Gemeente Westland</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css?v=2.2.0">
-    <link rel="stylesheet" href="css/site.css?v=2.2.0">
-    <link rel="stylesheet" href="css/keten.css?v=2.2.0">
+    <link rel="stylesheet" href="css/style.css?v=2.3.0">
+    <link rel="stylesheet" href="css/site.css?v=2.3.0">
+    <link rel="stylesheet" href="css/keten.css?v=2.3.0">
 </head>
-<body data-sectie="ketentest" data-pagina="ketentest" class="keten-pagina">
+<body data-sectie="status" data-pagina="ketentest" class="keten-pagina">
     <div id="zs-kop"></div>
-    <script src="js/site.js?v=2.2.0"></script>
+    <script src="js/site.js?v=2.3.0"></script>
 
 
     <main>
         <section class="kt-kop">
-            <h2>Ketentest</h2>
-            <p class="zs-intro">Checklist voor het testen. Kies een lijn en tik op Nalopen: per station Ja of Nee. Bij Nee zie je de mogelijke oorzaken.</p>
+            <h2>Ketentest (test)</h2>
+            <p class="zs-intro">Checklist voor de <strong>testomgeving</strong>. Kies een lijn en tik op Nalopen: per station Ja of Nee. Bij Nee zie je de mogelijke oorzaken. Productie staat op het <a href="status.html">dashboard</a>.</p>
+            <details class="zs-uitklap kt-testinfo" id="kt-testinfo"></details>
             <div class="kt-status" id="kt-status" aria-live="polite">
                 <div class="kt-status-regel">
                     <span class="kt-sein" id="kt-sein" aria-hidden="true"></span>
@@ -56,8 +57,8 @@
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
 
-    <script src="js/keten-data.js?v=2.2.0"></script>
-    <script src="js/keten-status.js?v=2.2.0"></script>
-    <script src="js/keten.js?v=2.2.0"></script>
+    <script src="js/keten-data.js?v=2.3.0"></script>
+    <script src="js/keten-status.js?v=2.3.0"></script>
+    <script src="js/keten.js?v=2.3.0"></script>
 </body>
 </html>

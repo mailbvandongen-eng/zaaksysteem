@@ -1,5 +1,20 @@
 {
-  "toelichting": "Handmatige meldingen voor de ketenkaart. Zet een station op storing of letop met een korte melding. Leeg maken als het weer werkt. Niveaus: ok, letop, storing.",
-  "voorbeeld": { "rxe": { "niveau": "storing", "melding": "Certificaat verlopen, leverancier is bezig", "sinds": "2026-12-08" } },
-  "stations": {}
+  "toelichting": "Handmatige meldingen. 'stations' = productie, 'test' = testomgeving. Niveaus: ok, letop, storing. Leeg maken als het weer werkt.",
+  "voorbeeld": {
+    "stations": {
+      "rxe": {
+        "niveau": "storing",
+        "melding": "Certificaat verlopen, leverancier is bezig",
+        "sinds": "2026-12-08"
+      }
+    },
+    "test": {
+      "dds": {
+        "niveau": "letop",
+        "melding": "Koppeling test-DDS staat aan"
+      }
+    }
+  },
+  "stations": {},
+  "test": {}
 }

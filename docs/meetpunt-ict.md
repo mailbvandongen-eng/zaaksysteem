@@ -17,9 +17,9 @@ Het veld `url` moet je vóór het uploaden weghalen (zie stap 3).
 
 ## Inrichten
 1. Een server binnen het netwerk met Node.js 20 of nieuwer, en uitgaand HTTPS naar `api.github.com`.
-2. `intern.json` met per station het adres dat gemeten moet worden (dit bestand blijft binnen):
+2. `intern.json` met per station het adres dat gemeten moet worden, apart voor productie (`stations`) en de testomgeving (`test`). Dit bestand blijft binnen:
    ```json
-   {
+   { "stations": {
      "rxe": "https://<rx-enterprise>/…",
      "suite4sd": "https://<suite4sd>/…",
      "centricbz": "https://<centric-bz>/…",
@@ -27,7 +27,11 @@ Het veld `url` moet je vóór het uploaden weghalen (zie stap 3).
      "corsa": "https://<corsa>/…",
      "rxfront": "https://<rx-front>/…",
      "dds": "https://<dds>/…"
-   }
+     },
+     "test": {
+     "rxe": "https://<rx-enterprise-test>/…",
+     "dds": "https://<dds-test>/…"
+   } }
    ```
    De namen links moeten precies zo blijven; ze horen bij de stations op de kaart.
 3. Taak elk kwartier (cron of Taakplanner):

@@ -333,3 +333,12 @@
 .kt-test-rij svg { flex: none; width: 34px; height: 34px; fill: none; stroke-width: 2; }
 .kt-test-rij svg.aan { stroke: var(--kt-storing); }
 .kt-test-rij svg.uit { stroke: var(--kt-ok); }
+
+/* Testgegevens in de ketentest */
+.kt-testinfo { margin-top: .8rem; }
+.kt-testinfo dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem .9rem; font-size: .9rem; margin: .4rem 0 .6rem; }
+.kt-testinfo dt { color: var(--kt-tekst2); }
+.kt-testinfo dd { margin: 0; word-break: break-word; }
+.kt-testinfo a { color: var(--primary); min-height: 32px; display: inline-flex; align-items: center; }
+.kt-testinfo ul { margin: .2rem 0 0 1.1rem; font-size: .88rem; }
+@media (max-width: 600px) { .kt-testinfo dl { grid-template-columns: 1fr; } .kt-testinfo dt { margin-top: .3rem; } }
