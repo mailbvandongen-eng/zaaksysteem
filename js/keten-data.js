@@ -49,7 +49,8 @@ const KETEN_STATIONS = {
                             oorzaken: ['Storing bij de hosting van de website.', 'Certificaat verlopen: de browser geeft een waarschuwing.'] } },
     digid:       { naam: 'DigiD', leverancier: 'Logius', type: 'systeem', controle: 'auto',
                    url: 'https://www.digid.nl/',
-                   wat: 'Inloggen voor inwoners, bij formulieren en op de PIP.',
+                   testUrl: 'https://preprod1.digid.nl/inloggen',
+                   wat: 'Inloggen voor inwoners, bij formulieren en op de PIP. In de testomgeving is dat de test-DigiD van Logius (preproductie).',
                    check: { vraag: 'Kun je inloggen met DigiD?', test: 'Log in bij een formulier of de PIP met een test-DigiD.',
                             oorzaken: ['Landelijke storing bij Logius (kijk op logius.nl bij storingen).', 'Certificaat of instelling van onze aansluiting bij Logius is verlopen of gewijzigd.'] } },
     brp:         { naam: 'BRP', leverancier: 'RvIG', type: 'systeem', controle: 'check',
@@ -289,8 +290,9 @@ const KETEN_TESTINFO = {
         ['Wmo-melding (DigiD)', 'https://preproductie.gemeentewestland.nl/form/wmo-melding-digid/informatie-vooraf-0'],
         ['IP-klacht', 'https://preproductie.gemeentewestland.nl/form/ip-klacht/uw-gegevens-1-1']
     ],
+    digid: ['Test-DigiD van Logius (preproductie)', 'https://preprod1.digid.nl/inloggen'],
     pip: ['Mijn Westland test (PIP)', 'https://mijn.gemeentewestland.simgroep-acceptatie.nl/'],
-    personen: 'Testpersonen van de familie Duck, met test-DigiD. Inloggegevens: opvragen bij Bob.',
+    personen: 'Testpersonen van de familie Duck. Een testformulier stuurt je eerst naar de test-DigiD van Logius; log daar in met gebruikersnaam DonaldDuck. Wachtwoord: opvragen bij Bob.',
     bevindingen: [
         ['2026-11-26', 'Inloggen met test-DigiD op het preproductie-formulier werkt.'],
         ['2026-11-26', 'eDiensten-test: Donald Duck heeft geen gegevens, Katrien Duck wel. Op de PIP-test werkt Donald Duck wel.']

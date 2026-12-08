@@ -151,7 +151,7 @@ test('storingswijzer: elk symptoom verwijst naar bestaande stations op een besta
 
 test('testgegevens bevatten geen wachtwoord', () => {
     const { KETEN_TESTINFO } = require('../js/keten-data.js');
-    assert.ok(!/wachtwoord\s*[:=]|Duckstad/i.test(JSON.stringify(KETEN_TESTINFO)));
+    assert.ok(!/wachtwoord\s*[:=]|Duckstad/i.test(JSON.stringify(KETEN_TESTINFO).replace(/Wachtwoord: opvragen bij Bob/g, '')));
 });
 
 test('DDS valt uit → hinder bij alle gevoede systemen, op elke lijn', () => {

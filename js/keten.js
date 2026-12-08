@@ -520,6 +520,7 @@
                 <p class="klein">Deze adressen werken alleen binnen het netwerk van Westland.</p>
                 <dl>
                     <dt>Formulieren (preproductie)</dt><dd>${T.formulieren.map(link).join('<br>')}</dd>
+                    ${T.digid ? `<dt>Inloggen</dt><dd>${link(T.digid)}</dd>` : ''}
                     <dt>PIP</dt><dd>${link(T.pip)}</dd>
                     <dt>Testpersonen</dt><dd>${esc(T.personen)}</dd>
                     <dt>Let op</dt><dd>Gooi je testpersonen weg in Burgerzaken-test terwijl de koppeling test-DDS aan staat, dan verdwijnen ze uit alle gekoppelde testsystemen.</dd>

@@ -4,6 +4,13 @@
 
 const changelog = [
     {
+        versie: "2.3.1",
+        datum: "2026-12-08",
+        wijzigingen: [
+            "Testomgeving: de test-DigiD van Logius staat erbij, en wordt elk kwartier gemeten (ook het certificaat)"
+        ]
+    },
+    {
         versie: "2.3.0",
         datum: "2026-12-08",
         wijzigingen: [

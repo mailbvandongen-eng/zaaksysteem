@@ -349,7 +349,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.3\.0/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.3\.1/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');

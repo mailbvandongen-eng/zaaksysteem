@@ -15,7 +15,7 @@
     const NAAM = { ok: 'Werkt', letop: 'Let op', storing: 'Storing', onbekend: 'Onbekend' };
     const OMG = {
         prod: { titel: 'Productie', uitleg: 'Openbare adressen, elk kwartier gemeten. Plus meldingen van beheer.' },
-        test: { titel: 'Test', uitleg: 'Preproductie elk kwartier van buitenaf gemeten; de PIP-test via je browser (alleen binnen het netwerk van Westland); plus je eigen checks uit de ketentest.' }
+        test: { titel: 'Test', uitleg: 'Preproductie en de test-DigiD elk kwartier van buitenaf gemeten; de PIP-test via je browser (alleen binnen het netwerk van Westland); plus je eigen checks uit de ketentest.' }
     };
     let bronnen = { auto: null, intern: null, handmatig: null }, browser = {}, checks = {}, uitCache = false;
     let lampen = { prod: {}, test: {} };
