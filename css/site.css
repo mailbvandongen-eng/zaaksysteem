@@ -400,3 +400,27 @@ body.zs main * { scroll-margin-top: calc(var(--kop-h) + var(--sub-h) + 12px); sc
     .db-cel .kt-lamp { width: 16px; height: 16px; }
     .db-kopregel span { padding: 0; text-align: center; font-size: .68rem; }
 }
+
+/* ---------- Certificaten en koppelingen ---------- */
+.kp-certs { display: flex; flex-direction: column; border: 1px solid var(--zs-rand); border-radius: 12px; overflow: hidden; background: var(--zs-kaart); margin-bottom: .5rem; }
+.kp-cert { display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: .3rem .8rem; align-items: center; padding: .65rem 1rem; border-top: 1px solid var(--zs-rand); }
+.kp-cert:first-child { border-top: 0; }
+.kp-cert.letop { background: color-mix(in srgb, #F29D0C 9%, transparent); }
+.kp-cert.storing { background: color-mix(in srgb, #D93025 9%, transparent); }
+.kp-wie, .kp-geldig { display: flex; flex-direction: column; min-width: 0; }
+.kp-wie .klein { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+    .kp-cert { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .kp-melding { grid-column: 2 / -1; }
+    .kp-geldig { text-align: right; }
+}
+.kp-koppeling h3 { font-size: 1rem; }
+.kp-koppeling .zs-label { margin-bottom: .4rem; }
+.kp-let { margin-top: .6rem !important; margin-bottom: .1rem !important; }
+.kt-kopp, .kt-mis { margin: .2rem 0 .6rem 1.1rem; font-size: .9rem; }
+.kt-kopp li { margin-bottom: .2rem; }
+.kt-kopp li .klein { display: block; }
+.kt-paneel-links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+.kt-link-knop { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 10px; border: 1px solid var(--lijn, var(--primary)); color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 600; }
+.kt-l-systeem { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--zs-tekst2); display: inline-block; background: var(--zs-kaart); }
+.kt-l-kanaal { width: 12px; height: 12px; border-radius: 50%; background: var(--zs-tekst2); display: inline-block; }

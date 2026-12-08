@@ -4,45 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <title>Ketentest - Zaaksysteem-keten - Gemeente Westland</title>
+    <title>Ketenkaart - Zaaksysteem-keten - Gemeente Westland</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="stylesheet" href="css/style.css?v=2.4.0">
-    <link rel="stylesheet" href="css/site.css?v=2.4.0">
-    <link rel="stylesheet" href="css/keten.css?v=2.4.0">
+    <link rel="stylesheet" href="css/style.css?v=3.0.0">
+    <link rel="stylesheet" href="css/site.css?v=3.0.0">
+    <link rel="stylesheet" href="css/keten.css?v=3.0.0">
 </head>
-<body data-sectie="status" data-pagina="ketentest" class="keten-pagina">
+<body data-sectie="architectuur" data-pagina="kaart" class="keten-pagina">
     <div id="zs-kop"></div>
-    <script src="js/site.js?v=2.4.0"></script>
+    <script src="js/site.js?v=3.0.0"></script>
 
 
     <main>
         <section class="kt-kop">
-            <h2>Ketentest (test)</h2>
-            <p class="zs-intro">Voor de <strong>testomgeving</strong>. Schiet een testzaak in en laat de trein meerijden: bij Ja rijdt hij door, bij Nee stopt hij en zie je waarom. Productie staat op het <a href="status.html">dashboard</a>.</p>
-            <section class="rit" id="rit" aria-label="Testrit"></section>
-            <details class="zs-uitklap kt-testinfo" id="kt-testinfo"></details>
-            <div class="kt-status" id="kt-status" aria-live="polite">
-                <div class="kt-status-regel">
-                    <span class="kt-sein" id="kt-sein" aria-hidden="true"></span>
-                    <strong id="kt-status-titel">Laden…</strong>
-                </div>
-                <div class="kt-tellers" id="kt-tellers"></div>
-                <div class="kt-problemen" id="kt-problemen"></div>
-                <div class="kt-tijd" id="kt-tijd"></div>
-            </div>
+            <h2>Ketenkaart</h2>
+            <p class="zs-intro">De keten als spoorkaart. Elke lijn is een vraag van de inwoner, elk station een systeem. Tik op een station voor de koppelingen en waar het mis kan gaan, of kies "Rijd mee" om te zien hoe een aanvraag of brief door de keten gaat.</p>
             <ul class="kt-legenda" aria-label="Legenda">
-                <li><span class="kt-lamp ok"></span>Werkt</li>
-                <li><span class="kt-lamp letop"></span>Let op</li>
-                <li><span class="kt-lamp storing"></span>Storing</li>
-                <li><span class="kt-lamp onbekend"></span>Nog niet nagelopen</li>
-                <li><span class="kt-overstap"></span>Overstap</li>
+                <li><span class="kt-l-systeem"></span>Systeem</li>
+                <li><span class="kt-overstap"></span>Overstap (op meer lijnen)</li>
                 <li><span class="kt-koppeling"></span>Koppeling</li>
                 <li><span class="kt-wissel-teken"></span>Wissel</li>
-                <li><span class="kt-gestremd"></span>Gestremd</li>
+                <li><span class="kt-l-kanaal"></span>Kanaal of werkplek</li>
             </ul>
         </section>
 
-        <h3 class="zs-sectiekop" id="spoorkaart">Spoorkaart per lijn</h3>
         <div class="kt-tabs" role="tablist" id="kt-tabs"></div>
         <div class="kt-lijnen" id="kt-lijnen"></div>
     </main>
@@ -59,10 +44,9 @@
         <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
     </footer>
 
-    <script src="js/keten-data.js?v=2.4.0"></script>
-    <script src="js/keten-status.js?v=2.4.0"></script>
-    <script src="js/data-testritten.js?v=2.4.0"></script>
-    <script src="js/keten.js?v=2.4.0"></script>
-    <script src="js/testrit.js?v=2.4.0"></script>
+    <script src="js/keten-data.js?v=3.0.0"></script>
+    <script src="js/data-systemen.js?v=3.0.0"></script>
+    <script src="js/data-koppelingen.js?v=3.0.0"></script>
+    <script src="js/keten.js?v=3.0.0"></script>
 </body>
 </html>

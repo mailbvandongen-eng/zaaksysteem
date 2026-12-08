@@ -2,16 +2,10 @@
 // Opbouw volgens de vier vragen van de inwoner: aanvullen, vragen, aanvragen, inzien of toevoegen.
 // Plus: antwoord (post uit) en de bovenleiding BRP → DDS.
 //
-// controle:
-//   'auto'  → GitHub Action meet het openbare adres (url) elk kwartier, én keyuser kan checken
-//   'check' → alleen via de check van beheer/keyuser (Doet het het? ja/nee)
-//   'geen'  → geen lampje (mensen, kanalen, wissels)
-// check: { vraag, test, oorzaken: [..] } — oorzaken zijn een eerste versie, nog na te kijken door Bob.
-//
-// Twee omgevingen: productie (url) en test (testUrl). De ketentest (keten.html) is alleen voor de testomgeving;
-// het dashboard (status.html) toont beide naast elkaar.
-//   testUrl     → server meet elk kwartier van buitenaf (antwoordt de server, certificaat)
-//   testBrowser → de browser van de bezoeker probeert het adres; lukt alleen binnen het netwerk van Westland
+// controle: 'auto' (openbaar adres, gemeten), 'check' (systeem, niet van buitenaf te meten), 'geen' (mensen, kanalen, wissels)
+// mis: waar het mis kan gaan (eerste versie, na te kijken door Bob)
+// url = productie-adres, testUrl = adres in de testomgeving. De server meet beide elk kwartier
+// (antwoordt het adres, hoe lang is het certificaat nog geldig) → koppelingen.html.
 
 const KETEN_AANGESLOTEN_BZ = 9; // aantal BZ-producten in Rx.Enterprise (Bob, 8-12-2026); test bewaakt dat dit gelijk is aan js/data-zaaktypen.js
 
@@ -45,79 +39,61 @@ const KETEN_STATIONS = {
     website:     { naam: 'Gemeentewestland.nl', leverancier: 'Gemeente Westland', type: 'systeem', controle: 'auto',
                    url: 'https://www.gemeentewestland.nl/',
                    wat: 'Startpunt voor een aanvraag. Hier staan de links naar de formulieren.',
-                   check: { vraag: 'Opent de website?', test: 'Open gemeentewestland.nl op je telefoon.',
-                            oorzaken: ['Storing bij de hosting van de website.', 'Certificaat verlopen: de browser geeft een waarschuwing.'] } },
+                   mis: ['Storing bij de hosting van de website.', 'Certificaat verlopen: de browser geeft een waarschuwing.'] },
     digid:       { naam: 'DigiD', leverancier: 'Logius', type: 'systeem', controle: 'auto',
                    url: 'https://www.digid.nl/',
                    testUrl: 'https://preprod1.digid.nl/inloggen',
                    wat: 'Inloggen voor inwoners, bij formulieren en op de PIP. In de testomgeving is dat de test-DigiD van Logius (preproductie).',
-                   check: { vraag: 'Kun je inloggen met DigiD?', test: 'Log in bij een formulier of de PIP met een test-DigiD.',
-                            oorzaken: ['Landelijke storing bij Logius (kijk op logius.nl bij storingen).', 'Certificaat of instelling van onze aansluiting bij Logius is verlopen of gewijzigd.'] } },
+                   mis: ['Landelijke storing bij Logius (kijk op logius.nl bij storingen).', 'Certificaat of instelling van onze aansluiting bij Logius is verlopen of gewijzigd.'] },
     brp:         { naam: 'BRP', leverancier: 'RvIG', type: 'systeem', controle: 'check',
                    wat: 'Basisregistratie Personen. Na inloggen worden eerst hier de gegevens van de inwoner opgevraagd. Elke dag gaat een kopie naar DDS.',
-                   check: { vraag: 'Worden naam en adres ingevuld na inloggen?', test: 'Start een formulier met een test-DigiD en kijk of de persoonsgegevens al zijn ingevuld.',
-                            oorzaken: ['De BRP geeft geen antwoord: dan hoort GBA-V het over te nemen. Kijk ook bij GBA-V.', 'Onze aansluiting op de BRP werkt niet: certificaat of adres (endpoint) gewijzigd.'] } },
+                   mis: ['De BRP geeft geen antwoord: dan hoort GBA-V het over te nemen. Kijk ook bij GBA-V.', 'Onze aansluiting op de BRP werkt niet: certificaat of adres (endpoint) gewijzigd.'] },
     gbav:        { naam: 'GBA-V', leverancier: 'RvIG', type: 'systeem', controle: 'check',
                    wat: 'Terugval: geeft de BRP geen antwoord, dan worden de gegevens bij GBA-V opgevraagd.',
-                   check: { vraag: 'Komen de gegevens toch als de BRP niet antwoordt?', test: 'Alleen te zien bij een storing van de BRP: worden naam en adres dan toch ingevuld?',
-                            oorzaken: ['Storing bij RvIG.', 'Certificaat of aansluiting op GBA-V verlopen.'] } },
+                   mis: ['Storing bij RvIG.', 'Certificaat of aansluiting op GBA-V verlopen.'] },
     dds:         { naam: 'DDS', leverancier: 'Centric', type: 'systeem', controle: 'check',
                    wat: 'Krijgt elke dag de BRP-gegevens en voedt daarmee Centric Burgerzaken, Suite4SD, Rx.Enterprise en SIMform. Die systemen zijn dus afhankelijk van DDS.',
                    extra: 'Testomgeving: Centric Burgerzaken-test levert gegevens aan de BRP en dus aan DDS. Staat de koppeling test-DDS aan en gooi je de familie Duck weg in Burgerzaken-test, dan maakt DDS alle gekoppelde testdatabases leeg waar de Ducks in staan. Staat de koppeling uit, dan blijven de andere testsystemen onaangeroerd. Check dus eerst of de koppeling aan of uit staat.',
-                   check: { vraag: 'Is DDS vannacht bijgewerkt?', test: 'Zoek een wijziging van gisteren uit de BRP (bijvoorbeeld een verhuizing) op in Centric BZ of Suite4SD. Staat het nieuwe adres er?',
-                            oorzaken: ['De dagelijkse update vanuit de BRP is mislukt.', 'De koppeling van DDS naar dit ene systeem staat uit of werkt niet.'] } },
+                   mis: ['De dagelijkse update vanuit de BRP is mislukt.', 'De koppeling van DDS naar dit ene systeem staat uit of werkt niet.'] },
     simform:     { naam: 'SIMform', leverancier: 'SIMgroep', type: 'systeem', controle: 'auto',
                    url: 'https://loket.gemeentewestland.nl/',
                    testUrl: 'https://preproductie.gemeentewestland.nl/',
                    wat: 'Formulieren op het e-loket. De aanvraag gaat direct naar Rx.Enterprise. Gebruikt BRP-gegevens via DDS.',
-                   check: { vraag: 'Kun je een formulier invullen en versturen?', test: 'Vul een testformulier in op het e-loket (acceptatie) en verstuur het.',
-                            oorzaken: ['Storing bij SIMgroep.', 'Het formulier wordt niet afgeleverd bij Rx.Enterprise: certificaat of adres (endpoint) van de koppeling.'] } },
+                   mis: ['Storing bij SIMgroep.', 'Het formulier wordt niet afgeleverd bij Rx.Enterprise: certificaat of adres (endpoint) van de koppeling.'] },
     ediensten:   { naam: 'Centric eDiensten', leverancier: 'Centric', type: 'systeem', controle: 'auto',
                    url: 'https://edienstenburgerzaken.gemeentewestland.nl/Uittreksel/Login/',
                    wat: 'Formulieren voor Burgerzaken, zoals een uittreksel of verhuizing.',
-                   check: { vraag: 'Kun je een aanvraag doen in eDiensten?', test: 'Start een testaanvraag, bijvoorbeeld een uittreksel, en verstuur die.',
-                            oorzaken: ['Storing bij Centric.', 'Inloggen of persoonsgegevens lukken niet: kijk bij DigiD en BRP.'] } },
+                   mis: ['Storing bij Centric.', 'Inloggen of persoonsgegevens lukken niet: kijk bij DigiD en BRP.'] },
     centricbz:   { naam: 'Centric Burgerzaken', leverancier: 'Centric', type: 'systeem', controle: 'check',
                    wat: 'Afhandelsysteem voor Burgerzaken. Gebruikt BRP-gegevens via DDS. Aangesloten producten staan ook in Rx.Enterprise; balieprocessen blijven alleen hier.',
-                   check: { vraag: 'Komt de aanvraag uit eDiensten binnen?', test: 'Zoek de testaanvraag op in Centric BZ.',
-                            oorzaken: ['De Centric Cloud Adapter (tussenstation in eigen netwerk) geeft niets door.', 'Centric BZ zelf is niet bereikbaar.'] } },
+                   mis: ['De Centric Cloud Adapter (tussenstation in eigen netwerk) geeft niets door.', 'Centric BZ zelf is niet bereikbaar.'] },
     rxe:         { naam: 'Rx.Enterprise', leverancier: 'Roxit', type: 'systeem', controle: 'check',
                    wat: 'Het zaaksysteem. Zaken en documenten van aangesloten zaaktypen staan hier, met de werkvoorraden BZ en SD. Rx.Front en de PIP lezen uit dezelfde database. Gebruikt BRP-gegevens via DDS.',
-                   check: { vraag: 'Staat de testzaak erin met de juiste status?', test: 'Zoek de testzaak op in Rx.Enterprise.',
-                            oorzaken: ['De koppeling met het afhandelsysteem werkt niet (ZS-DMS/StUF): certificaat of adres (endpoint).', 'Rx.Enterprise zelf is niet bereikbaar.'] } },
+                   mis: ['De koppeling met het afhandelsysteem werkt niet (ZS-DMS/StUF): certificaat of adres (endpoint).', 'Rx.Enterprise zelf is niet bereikbaar.'] },
     suite4sd:    { naam: 'Suite4SD', leverancier: 'Centric', type: 'systeem', controle: 'check',
                    wat: 'Afhandelsysteem voor het sociaal domein. Gebruikt BRP-gegevens via DDS.',
-                   check: { vraag: 'Komt de zaak aan in Suite4SD, en gaat de status terug?', test: 'Zoek de testzaak op in Suite4SD, zet een status en kijk of die in Rx.Enterprise verschijnt.',
-                            oorzaken: ['De koppeling Rx.Enterprise – Suite4SD werkt niet: certificaat of adres (endpoint).', 'Het zaaktype is niet goed ingericht in Suite4SD.'] } },
+                   mis: ['De koppeling Rx.Enterprise – Suite4SD werkt niet: certificaat of adres (endpoint).', 'Het zaaktype is niet goed ingericht in Suite4SD.'] },
     dyanix:      { naam: 'Dyanix', leverancier: 'Dyanix', type: 'scanner', controle: 'check',
                    wat: 'Scanner voor post bij aangesloten zaaktypen. De scan komt in de werkvoorraad van Rx.Enterprise.',
-                   check: { vraag: 'Komt een scan in de werkvoorraad van Rx.Enterprise?', test: 'Scan een testdocument en kijk in de werkvoorraad BZ of SD.',
-                            oorzaken: ['De scanner of de Dyanix-software geeft een fout.', 'Dyanix levert niet af bij Rx.Enterprise (koppeling).'] } },
+                   mis: ['De scanner of de Dyanix-software geeft een fout.', 'Dyanix levert niet af bij Rx.Enterprise (koppeling).'] },
     kofax:       { naam: 'Kofax', leverancier: 'Kofax (nu Tungsten Automation)', type: 'scanner', controle: 'check',
                    wat: 'Scanner voor post bij zaaktypen die niet zijn aangesloten. De scan gaat naar Corsa.',
-                   check: { vraag: 'Komt een scan in de werkvoorraad van Corsa?', test: 'Scan een testdocument en kijk in de werkvoorraad in Corsa.',
-                            oorzaken: ['De scanner of de Kofax-software geeft een fout.', 'Kofax levert niet af bij Corsa (koppeling).'] } },
+                   mis: ['De scanner of de Kofax-software geeft een fout.', 'Kofax levert niet af bij Corsa (koppeling).'] },
     corsa:       { naam: 'Corsa', leverancier: 'BCT', type: 'systeem', controle: 'check',
                    wat: 'Documentsysteem met de werkvoorraden BZ en SD voor zaaktypen die niet zijn aangesloten.',
-                   check: { vraag: 'Is de werkvoorraad in Corsa te openen?', test: 'Open de werkvoorraad BZ of SD in Corsa.',
-                            oorzaken: ['Corsa is niet bereikbaar.', 'Geen rechten op de werkvoorraad.'] } },
+                   mis: ['Corsa is niet bereikbaar.', 'Geen rechten op de werkvoorraad.'] },
     rxfront:     { naam: 'Rx.Front', leverancier: 'Roxit', type: 'systeem', controle: 'check',
                    wat: 'Integraal klantbeeld voor het KCC: alle zaken van een adres op één scherm. Leest uit de database van Rx.Enterprise, net als de PIP.',
-                   check: { vraag: 'Zie je de zaken van een adres?', test: 'Zoek een bekend testadres op (postcode en huisnummer).',
-                            oorzaken: ['Rx.Enterprise is niet bereikbaar: Rx.Front haalt alles daaruit.', 'Rx.Front zelf geeft een fout.'] } },
+                   mis: ['Rx.Enterprise is niet bereikbaar: Rx.Front haalt alles daaruit.', 'Rx.Front zelf geeft een fout.'] },
     enableu:     { naam: 'Enable-U', leverancier: 'Enable-U', type: 'koppeling', controle: 'check',
                    wat: 'Doorgeefluik tussen Rx.Enterprise en de PIP. Per zaaktype en documenttype is ingesteld wat de inwoner mag zien.',
-                   check: { vraag: 'Komt de testzaak op de PIP?', test: 'Open de testzaak op de PIP en kijk of status en documenten kloppen.',
-                            oorzaken: ['Certificaat of adres (endpoint) tussen Rx.Enterprise en Enable-U.', 'Zaaktype of documenttype niet ingericht: niks ingericht is niks zichtbaar. Dan is het een instelling, geen storing.'] } },
+                   mis: ['Certificaat of adres (endpoint) tussen Rx.Enterprise en Enable-U.', 'Zaaktype of documenttype niet ingericht: niks ingericht is niks zichtbaar. Dan is het een instelling, geen storing.'] },
     pip:         { naam: 'Centrale PIP', leverancier: 'SIMgroep', type: 'systeem', controle: 'check',
-                   testBrowser: 'https://mijn.gemeentewestland.simgroep-acceptatie.nl/',
                    wat: 'Persoonlijke Internet Pagina: de inwoner ziet de eigen zaken en kan stukken toevoegen. Leest uit dezelfde database als Rx.Front.',
-                   check: { vraag: 'Kun je inloggen op de PIP en een stuk toevoegen?', test: 'Log in met een test-DigiD, open de testzaak en upload een testdocument.',
-                            oorzaken: ['Inloggen lukt niet: kijk bij DigiD.', 'Zaak of upload komt niet door: kijk bij Enable-U.'] } },
+                   mis: ['Inloggen lukt niet: kijk bij DigiD.', 'Zaak of upload komt niet door: kijk bij Enable-U.'] },
     mail:        { naam: 'Notificatie per e-mail', leverancier: 'Rx.Enterprise', type: 'systeem', controle: 'check',
                    wat: 'Bij aangesloten zaaktypen krijgt de inwoner geen brief meer, maar een e-mail dat er iets klaarstaat op de PIP.',
-                   check: { vraag: 'Komt de notificatie aan?', test: 'Geef de testzaak een nieuwe status en kijk in de testmailbox.',
-                            oorzaken: ['Notificatie niet ingericht voor dit zaaktype.', 'Mail wordt niet verstuurd of komt in de spam.'] } }
+                   mis: ['Notificatie niet ingericht voor dit zaaktype.', 'Mail wordt niet verstuurd of komt in de spam.'] }
 };
 
 // Lijnen: knopen met rij (r) en spoor (t), verbindingen [van, naar] en ritten.
@@ -284,19 +260,4 @@ const KETEN_LIJNEN = [
     }
 ];
 
-// Testomgeving: wat je nodig hebt om de keten na te lopen. Geen wachtwoorden in deze openbare site.
-const KETEN_TESTINFO = {
-    formulieren: [
-        ['Wmo-melding (DigiD)', 'https://preproductie.gemeentewestland.nl/form/wmo-melding-digid/informatie-vooraf-0'],
-        ['IP-klacht', 'https://preproductie.gemeentewestland.nl/form/ip-klacht/uw-gegevens-1-1']
-    ],
-    digid: ['Test-DigiD van Logius (preproductie)', 'https://preprod1.digid.nl/inloggen'],
-    pip: ['Mijn Westland test (PIP)', 'https://mijn.gemeentewestland.simgroep-acceptatie.nl/'],
-    personen: 'Testpersonen van de familie Duck. Een testformulier stuurt je eerst naar de test-DigiD van Logius; log daar in met gebruikersnaam DonaldDuck. Wachtwoord: opvragen bij Bob.',
-    bevindingen: [
-        ['2026-11-26', 'Inloggen met test-DigiD op het preproductie-formulier werkt.'],
-        ['2026-11-26', 'eDiensten-test: Donald Duck heeft geen gegevens, Katrien Duck wel. Op de PIP-test werkt Donald Duck wel.']
-    ]
-};
-
-if (typeof module !== 'undefined') module.exports = { KETEN_STATIONS, KETEN_LIJNEN, KETEN_AANGESLOTEN_BZ, KETEN_TESTINFO };
+if (typeof module !== 'undefined') module.exports = { KETEN_STATIONS, KETEN_LIJNEN, KETEN_AANGESLOTEN_BZ };

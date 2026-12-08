@@ -1,4 +1,4 @@
-// Startpagina: stand van zaken en de lijnen in het kort, uit dezelfde gegevens als de ketentest en de naslag.
+// Startpagina: stand van zaken en de lijnen in het kort, uit dezelfde gegevens als de ketenkaart en de naslag.
 (function () {
     'use strict';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,7 +20,7 @@
             <span class="st-naam">${esc(l.naam)}</span>
             <strong class="st-vraag">${esc(l.vraag)}</strong>
             <ol class="st-strook">${stops.map(id => `<li class="${KETEN_STATIONS[id].type === 'wissel' ? 'wissel' : ''}">${esc(KETEN_STATIONS[id].naam)}</li>`).join('')}</ol>
-            <span class="st-test">Test deze lijn</span>
+            <span class="st-test">Bekijk op de kaart</span>
         </a>`;
     }).join('');
 })();

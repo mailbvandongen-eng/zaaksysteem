@@ -2,9 +2,9 @@
 
 ## Opbouw (sinds 2.0.0, 8-12-2026)
 
-- Ingangen in deze volgorde (Bob 8-12: logische volgorde, ketentest achteraan als checklist bij testen; vooral voor beheerders en keyusers, ook ontwikkelaar en projectleider): **Start** (`index.html`, inleiding + stand van zaken + vier vragen, `js/start.js`), **Mijn rol** (`rol/beheer.html`, `rol/registratie.html`, `perspectief/*`, `componenten/pip.html`), **Aansluiten** (`implementatie/*`), **Naslag** (`componenten/systemen.html`, `naslag/zaaktypen.html`, `naslag/begrippen.html`), **Status** (`status.html` dashboard productie+test, `storing.html` storingswijzer uit `js/data-storingen.js`, `keten.html` ketentest = alleen testomgeving). Aansluiten begint met `implementatie/omzetten.html` (wat verandert er, afvinklijst).
-- Doel (Bob 8-12): openbaar, voor inzicht; geen teamtool, geen namen. Test vs productie: `url` = productie (server meet), `testUrl` = test (server meet van buitenaf), `testBrowser` = browser van de bezoeker (alleen binnen Westland-netwerk). `bepaalLampjes(..., 'prod'|'test')`; eigen checks en browser tellen alleen voor test. Testgegevens in `KETEN_TESTINFO` (nooit wachtwoorden).
-- Ketentest = testritten (`js/data-testritten.js`, `js/testrit.js`): de trein is de testzaak; Ja → door, Nee → stopt met oorzaken. Nieuwe testrit = nieuw item in `TESTRITTEN` (stappen op bestaande stations). Bob 9-12: spoorbaan blijft, maar trein = testzaak, geen belofte van automatisch toezicht.
+- Doel (Bob 9-12, na afslanken): **inzicht** — gebruikers in het proces en hun plek, beheerders in de keten (architectuur, koppelingen, certificaten). Géén testtool: testritten, nalopen, dashboard en storingswijzer zijn weggehaald (versie 2.4.0 bewaard als git-tag `testtool-2.4.0`). Niet opnieuw zo'n kant op bouwen zonder Bob.
+- Ingangen: **Start** (`index.html`, `js/start.js`), **Mijn rol** (`rol/beheer.html`, `rol/registratie.html`, `perspectief/*`, `componenten/pip.html`), **Architectuur** (`keten.html` ketenkaart, `koppelingen.html` certificaten en koppelingen uit `js/data-koppelingen.js` + metingen), **Aansluiten** (`implementatie/omzetten.html`, `stappenplan.html`, `7-vinkjes.html`), **Naslag** (`componenten/systemen.html`, `naslag/zaaktypen.html`, `naslag/begrippen.html`). `status.html`/`storing.html` sturen door naar `koppelingen.html`.
+- Stations: `url` = productie, `testUrl` = testomgeving; de server meet beide elk kwartier (`tools/keten-push.sh`, timer `ketenkaart-meting`). `mis` = waar het mis kan gaan.
 - Elke pagina: `<body data-sectie=".." data-pagina="..">` + `<div id="zs-kop"></div><script src="js/site.js?v=..."></script>`. `js/site.js` maakt kop, submenu, tabbalk (telefoon), zoeken, versie, wijzigingen-scherm en update-melding. Opmaak in `css/site.css` (ook donker). Nieuwe pagina → ook in `SECTIES` in `js/site.js`.
 - Eén bron voor gegevens: `js/data-systemen.js`, `js/data-zaaktypen.js` (incl. Enable-U-filter), `js/data-begrippen.js`, `js/keten-data.js`. Pagina's renderen via `js/naslag.js`. Niet dubbel in HTML zetten.
 - Zoekindex van de tekstpagina's: `node tools/zoekindex.mjs` na elke tekstwijziging (geeft koppen ook een id).
@@ -39,15 +39,11 @@ Bij **elke wijziging** aan de website moet de changelog worden bijgewerkt in `js
 
 ## Ketenkaart (keten.html)
 
-- Stations, lijnen en ritten: `js/keten-data.js`. Lampjeslogica: `js/keten-status.js`. Tekenen: `js/keten.js`, opmaak `css/keten.css` (licht en donker).
+- Stations, lijnen en ritten ("Rijd mee" als uitleg): `js/keten-data.js`. Beoordeling metingen: `js/keten-status.js`. Tekenen: `js/keten.js` (geen lampjes), opmaak `css/keten.css`. Koppelingen: `js/data-koppelingen.js`, pagina `koppelingen.html` + `js/koppelingen.js`.
 - Indeling (Bob, 8-12-2026): de vier vragen (aanvullen, vragen, aanvragen, inzien/toevoegen) + Antwoord + BRP-gegevens (DDS voedt Centric BZ, Suite4SD, Rx.E, SIMform). Alleen de huidige stand, geen "wordt gemaakt/gaat weg". Buiten beschouwing: andere mijn-omgevingen, Key2Belastingen, RX.Mission, Stratech, JVS, DiVault, DMS'en.
-- Wissel `aangesloten`: ja → Dyanix → Rx.E, notificatie per mail; nee → Kofax → Corsa, brief. BZ: 10 producten aangesloten (`KETEN_AANGESLOTEN_BZ`), balieprocessen niet.
-- Lampjes (voorrang van boven naar onder):
-  1. `data/storingen.json` — handmatige melding van beheer
-  2. ernstigste van: eigen check (Nalopen, Ja/Nee, localStorage `kt-checks`, telt 24 uur) en meting
-  3. meting: `status-intern.json` (meetpunt ICT, `docs/meetpunt-ict.md`) of `status.json` (Action `keten-check.yml`, openbare stations) op branch `status`
-- Oorzaken A/B per station zijn een eerste versie; Bob kijkt ze na.
-- Meting ouder dan 2 uur → grijs. Bron weg → laatst bekende stand uit localStorage.
+- Wissel `aangesloten`: ja → Dyanix → Rx.E, notificatie per mail; nee → Kofax → Corsa, brief. BZ: 9 producten aangesloten (`KETEN_AANGESLOTEN_BZ`, test bewaakt gelijk aan zaaktypenlijst), balieprocessen niet.
+- Status op koppelingen.html (voorrang): `data/storingen.json` (melding beheer, `stations` = productie, `test`) > meting (`status-intern.json` van meetpunt ICT, of `status.json`) op branch `status`. Meting ouder dan 2 uur → grijs.
+- "Waar het mis kan gaan" (`mis`) is een eerste versie; Bob kijkt na.
 - Nooit interne adressen of servernamen in deze (openbare) repo zetten; een test bewaakt dat alleen `controle: 'auto'` een url heeft.
 - Meting draait op twee plekken: Bobs server (`ketenkaart-meting.timer`, elk kwartier, `tools/keten-push.sh`; eenheden in `/root/server/system/etc/systemd/system/`) en de GitHub Action (vangnet; GitHub start geplande runs onbetrouwbaar). Beide overschrijven één commit op branch `status`.
 - GitHub zet geplande Actions uit na 60 dagen zonder commits op `main`. Grijze lampjes met "te oud" → workflow weer aanzetten in het tabblad Actions.

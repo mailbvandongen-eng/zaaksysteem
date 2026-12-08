@@ -42,10 +42,8 @@ test('automatisch gecontroleerde stations hebben een https-adres; andere niet', 
         if (st.controle === 'auto') assert.match(st.url, /^https:\/\//, id);
         else assert.equal(st.url, undefined, id + ': intern adres hoort niet in de openbare site');
         assert.ok(['auto', 'check', 'geen'].includes(st.controle), id);
-        if (st.controle !== 'geen') {
-            assert.ok(st.check && st.check.vraag && st.check.test, id + ': check met vraag en test');
-            assert.ok(st.check.oorzaken.length >= 2, id + ': oorzaak A en B');
-        }
+        if (st.testUrl) assert.match(st.testUrl, /^https:\/\//, id);
+        if (st.controle !== 'geen') assert.ok(st.mis && st.mis.length >= 2, id + ': minstens twee punten "waar het mis kan gaan"');
     }
 });
 
@@ -102,7 +100,6 @@ test('bepaalLampjes: voorrang beheer > intern > automatisch, en oude meting word
     assert.equal(l.rxe.niveau, 'storing'); assert.equal(l.rxe.bron, 'intern');
     assert.equal(l.suite4sd.niveau, 'onbekend');
     assert.match(l.suite4sd.melding, /Niet gemeten/);
-    assert.match(K.bepaalLampjes(S, {}, nu, 'test').suite4sd.melding, /niet nagelopen/);
     assert.equal(l.inwoner.niveau, 'geen');
     const oud = K.bepaalLampjes(S, { auto: { ...auto, gecontroleerd: '2026-12-08T08:00:00Z' } }, nu);
     assert.equal(oud.digid.niveau, 'onbekend');
@@ -114,84 +111,28 @@ test('onbekend niveau in storingen.json wordt genegeerd', () => {
     assert.equal(l.pip.niveau, 'onbekend');
 });
 
-test('hinder: alles na een storing op de lijn, niet ervoor en niet op een zijtak', () => {
-    const aanv = L.find(l => l.id === 'aanvullen');
-    const l = K.bepaalLampjes(S, { handmatig: { stations: { kofax: { niveau: 'storing' } } } }, new Date());
-    assert.deepEqual([...K.hinderOpLijn(aanv, l)].sort(), ['corsa']);
-    const aanvr = L.find(x => x.id === 'aanvragen');
-    const l2 = K.bepaalLampjes(S, { handmatig: { stations: { brp: { niveau: 'storing' } } } }, new Date());
-    assert.ok(K.hinderOpLijn(aanvr, l2).has('simform'));
-    assert.ok(!K.hinderOpLijn(aanvr, l2).has('digid'));
-});
-
-test('productie en test zijn gescheiden: checks en browser tellen alleen voor test', () => {
+test('productie en test zijn gescheiden: meting en melding per omgeving', () => {
     const nu = new Date('2026-12-08T12:00:00Z');
-    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: { simform: { http: 200, certDagen: 100 } }, test: { simform: { http: 403, certDagen: 135 } } };
-    const b = { auto, checks: { rxe: { uitkomst: 'nee', tijd: '2026-12-08T11:00:00Z' } }, browser: { pip: { bereikbaar: true, tijd: '2026-12-08T11:59:00Z' } },
-        handmatig: { stations: { corsa: { niveau: 'storing' } }, test: { dds: { niveau: 'letop' } } } };
+    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: { simform: { http: 200, certDagen: 100 } }, test: { simform: { http: 403, certDagen: 135 }, digid: { http: 302, certDagen: 12 } } };
+    const b = { auto, handmatig: { stations: { corsa: { niveau: 'storing' } }, test: { dds: { niveau: 'letop' } } } };
     const p = K.bepaalLampjes(S, b, nu, 'prod'), t = K.bepaalLampjes(S, b, nu, 'test');
-    assert.equal(p.rxe.niveau, 'onbekend'); assert.equal(t.rxe.niveau, 'storing');
-    assert.equal(p.pip.niveau, 'onbekend'); assert.equal(t.pip.niveau, 'ok'); assert.equal(t.pip.bron, 'browser');
+    assert.equal(p.simform.niveau, 'ok'); assert.equal(t.simform.niveau, 'ok');
+    assert.match(t.simform.melding, /alleen open binnen het netwerk/);
+    assert.equal(p.digid.niveau, 'onbekend'); assert.equal(t.digid.niveau, 'letop');
     assert.equal(p.corsa.niveau, 'storing'); assert.equal(t.corsa.niveau, 'onbekend');
     assert.equal(p.dds.niveau, 'onbekend'); assert.equal(t.dds.niveau, 'letop');
-    assert.equal(t.simform.niveau, 'ok'); assert.match(t.simform.melding, /alleen open binnen het netwerk/);
-    const buiten = K.bepaalLampjes(S, { browser: { pip: { bereikbaar: false, tijd: nu.toISOString() } } }, nu, 'test');
-    assert.equal(buiten.pip.niveau, 'onbekend', 'buiten het netwerk nooit rood');
-    assert.match(buiten.pip.melding, /binnen het netwerk van Westland/);
 });
 
-test('storingswijzer: elk symptoom verwijst naar bestaande stations op een bestaande lijn', () => {
-    const { STORINGEN } = require('../js/data-storingen.js');
-    assert.ok(STORINGEN.length >= 8);
-    for (const st of STORINGEN) {
-        assert.ok(L.some(l => l.id === st.lijn), st.id);
-        for (const id of st.stations) assert.ok(S[id], st.id + ' → ' + id);
+test('koppelingen: van en naar bestaan, met uitleg en waar het mis kan gaan', () => {
+    const { KOPPELINGEN } = require('../js/data-koppelingen.js');
+    const { SYSTEMEN } = require('../js/data-systemen.js');
+    const bestaat = id => S[id] || SYSTEMEN.some(x => x.id === id);
+    assert.ok(KOPPELINGEN.length >= 10);
+    for (const k of KOPPELINGEN) {
+        assert.ok(bestaat(k.van) && bestaat(k.naar), k.van + ' → ' + k.naar);
+        assert.ok(k.via && k.wat && k.let.length >= 1, k.van + ' → ' + k.naar);
     }
 });
-
-test('testritten: elke stap op een bestaand station, met opdracht, vraag en oorzaken; geen wachtwoord', () => {
-    const { TESTRITTEN } = require('../js/data-testritten.js');
-    assert.ok(TESTRITTEN.length >= 1);
-    for (const r of TESTRITTEN) {
-        assert.ok(L.some(l => l.id === r.lijn), r.id);
-        for (const st of r.stappen) {
-            assert.ok(S[st.station], r.id + ' → ' + st.station);
-            assert.ok(st.opdracht && st.vraag, r.id + ': ' + st.titel);
-            assert.ok((st.oorzaken || (S[st.station].check || {}).oorzaken || []).length >= 2, r.id + ': oorzaken bij ' + st.titel);
-            if (st.link) assert.match(st.link[1], /^https:\/\//);
-        }
-        assert.ok(!/Duckstad|wachtwoord\s*[:=]/i.test(JSON.stringify(r).replace(/Wachtwoord: opvragen bij Bob/g, '')));
-    }
-});
-
-test('testgegevens bevatten geen wachtwoord', () => {
-    const { KETEN_TESTINFO } = require('../js/keten-data.js');
-    assert.ok(!/wachtwoord\s*[:=]|Duckstad/i.test(JSON.stringify(KETEN_TESTINFO).replace(/Wachtwoord: opvragen bij Bob/g, '')));
-});
-
-test('DDS valt uit → hinder bij alle gevoede systemen, op elke lijn', () => {
-    const l = K.bepaalLampjes(S, { checks: { dds: { uitkomst: 'nee', tijd: new Date().toISOString() } } }, new Date(), 'test');
-    assert.equal(l.dds.niveau, 'storing');
-    const h = K.hinderOveral(L, l);
-    for (const id of ['centricbz', 'suite4sd', 'rxe', 'simform']) assert.ok(h.has(id), id);
-});
-
-test('eigen check: ja = groen, nee = rood, ouder dan een dag telt niet, meting die erger is wint', () => {
-    const nu = new Date('2026-12-08T12:00:00Z');
-    const vers = '2026-12-08T11:00:00Z', oud = '2026-12-06T11:00:00Z';
-    let l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers }, corsa: { uitkomst: 'nee', tijd: vers }, kofax: { uitkomst: 'ja', tijd: oud } } }, nu, 'test');
-    assert.equal(l.rxe.niveau, 'ok'); assert.equal(l.rxe.bron, 'check');
-    assert.equal(l.corsa.niveau, 'storing');
-    assert.equal(l.kofax.niveau, 'onbekend'); assert.match(l.kofax.melding, /ouder dan een dag/);
-    const auto = { gecontroleerd: '2026-12-08T11:55:00Z', stations: {}, test: { website: { http: 200, certDagen: 12 } } };
-    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'ja', tijd: vers } } }, nu, 'test');
-    assert.equal(l.website.niveau, 'letop', 'certificaat bijna verlopen blijft zichtbaar');
-    l = K.bepaalLampjes(S, { auto, checks: { website: { uitkomst: 'nee', tijd: vers } } }, nu, 'test');
-    assert.equal(l.website.niveau, 'storing');
-    l = K.bepaalLampjes(S, { checks: { rxe: { uitkomst: 'ja', tijd: vers } }, handmatig: { test: { rxe: { niveau: 'storing', melding: 'onderhoud' } } } }, nu, 'test');
-    assert.equal(l.rxe.niveau, 'storing', 'melding van beheer gaat voor');
-});
-
 test('samenvatting telt en zet storingen bovenaan', () => {
     const l = K.bepaalLampjes(S, { handmatig: { stations: { kofax: { niveau: 'letop', melding: 'traag' }, rxe: { niveau: 'storing', melding: 'plat' } } } }, new Date());
     const s = K.samenvatting(S, l);

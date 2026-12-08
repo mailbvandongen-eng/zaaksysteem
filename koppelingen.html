@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Certificaten en koppelingen - Zaaksysteem-keten - Gemeente Westland</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="css/style.css?v=3.0.0">
+    <link rel="stylesheet" href="css/site.css?v=3.0.0">
+</head>
+<body data-sectie="architectuur" data-pagina="koppelingen">
+    <div id="zs-kop"></div>
+    <script src="js/site.js?v=3.0.0"></script>
+
+    <main>
+        <h2>Certificaten en koppelingen</h2>
+        <p class="zs-intro">Bij testen en in productie gaat het vaak mis op de koppelingen tussen systemen: een verlopen certificaat of een gewijzigd adres (endpoint). Hier staat welke koppelingen er zijn, en van welke adressen we het certificaat elk kwartier meten.</p>
+
+        <h3 class="zs-sectiekop" id="certificaten">Gemeten certificaten</h3>
+        <p class="klein" id="kp-tijd"></p>
+        <div class="kp-certs" id="kp-certs"></div>
+        <p class="klein">Oranje: verloopt binnen 30 dagen. Rood: verlopen, afgekeurd of geen antwoord. Interne systemen zijn van buitenaf niet te meten; daarvoor is een <a href="https://github.com/mailbvandongen-eng/zaaksysteem/blob/main/docs/meetpunt-ict.md" target="_blank" rel="noopener">meetpunt binnen de gemeente</a> nodig.</p>
+
+        <h3 class="zs-sectiekop" id="koppelingen">Koppelingen in de keten</h3>
+        <div class="zs-kaarten" id="kp-lijst"></div>
+    </main>
+
+    <footer></footer>
+    <script src="js/keten-data.js?v=3.0.0"></script>
+    <script src="js/data-systemen.js?v=3.0.0"></script>
+    <script src="js/data-koppelingen.js?v=3.0.0"></script>
+    <script src="js/keten-status.js?v=3.0.0"></script>
+    <script src="js/koppelingen.js?v=3.0.0"></script>
+</body>
+</html>

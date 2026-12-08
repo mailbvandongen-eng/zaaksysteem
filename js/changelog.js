@@ -4,6 +4,17 @@
 
 const changelog = [
     {
+        versie: "3.0.0",
+        datum: "2026-12-09",
+        wijzigingen: [
+            "Terug naar het doel: inzicht in de keten voor gebruikers en beheerders",
+            "Nieuw: Architectuur, met de ketenkaart en een overzicht van certificaten en koppelingen",
+            "Certificaten van productie en testomgeving worden elk kwartier gemeten; de kortst geldige staan bovenaan",
+            "Per station op de kaart: de koppelingen en waar het mis kan gaan",
+            "Weggehaald: testritten, nalopen, het dashboard en de storingswijzer"
+        ]
+    },
+    {
         versie: "2.4.0",
         datum: "2026-12-09",
         wijzigingen: [
