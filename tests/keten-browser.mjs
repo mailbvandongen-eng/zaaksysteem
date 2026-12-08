@@ -149,13 +149,13 @@ try {
                 const kop = r('header.zs-kop'), sub = r('nav.zs-sub'), balk = r('nav.zs-tabbalk'), h2 = r('main h2');
                 return { kop: kop.bottom, sub: sub ? [sub.top, sub.bottom] : null, balkTop: balk.top, vh: innerHeight, h2: h2 ? h2.top : null,
                     actief: document.querySelectorAll('.zs-tabbalk .zs-tab.actief').length,
-                    test: /ketentest|nalopen|testrit/i.test(document.querySelector('main').textContent) };
+                    test: /ketentest|nalopen|testrit|json|github|endpoint/i.test(document.querySelector('main').textContent) };
             });
             const onder = m.sub ? m.sub[1] : m.kop;
             assert.ok(m.h2 === null || m.h2 >= onder, `${p}: titel onder kop/submenu`);
             assert.ok(m.balkTop > m.vh - 120, `${p}: tabbalk onderin`);
             assert.equal(m.actief, 1, p + ': één ingang actief');
-            assert.ok(!m.test, p + ': nog tekst over ketentest of nalopen');
+            assert.ok(!m.test, p + ': testtool-resten of technische termen');
             await geenOverloop(page);
         }
         ok('Alle 15 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt, geen testtool-resten');
@@ -251,7 +251,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 3\.0\.0/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 3\.0\.1/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');

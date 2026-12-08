@@ -10,7 +10,6 @@ const BEGRIPPEN = [
     ['Documenttype', 'Het soort document, zoals een aanvraag, een besluit of een kopie identiteitsbewijs. Per documenttype is ingesteld of de inwoner het op de PIP ziet.'],
     ['eHerkenning', 'Inloggen voor bedrijven.'],
     ['Enable-U', 'Het doorgeefluik (API-gateway) tussen Rx.Enterprise en de PIP. Bepaalt per zaaktype en documenttype wat de inwoner mag zien.'],
-    ['Endpoint', 'Het adres waarop een systeem berichten van een ander systeem ontvangt. Verandert het adres zonder dat de koppeling wordt aangepast, dan komt er niets meer aan.'],
     ['FAT', 'Functionele Acceptatietest: Functioneel Beheer test of de systemen technisch goed zijn ingericht.'],
     ['GAT', 'Gebruikers Acceptatietest: keyusers en behandelaars testen het hele proces "namens de klant", van aanvraag tot afhandeling.'],
     ['GBA-V', 'Terugval als de BRP geen antwoord geeft. Ook van de Rijksdienst voor Identiteitsgegevens (RvIG).'],

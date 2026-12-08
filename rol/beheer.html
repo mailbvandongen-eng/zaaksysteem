@@ -6,82 +6,43 @@
     <meta name="color-scheme" content="light dark">
     <title>Beheer en keyusers - Zaaksysteem-keten - Gemeente Westland</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../css/style.css?v=3.0.0">
-    <link rel="stylesheet" href="../css/site.css?v=3.0.0">
+    <link rel="stylesheet" href="../css/style.css?v=3.0.1">
+    <link rel="stylesheet" href="../css/site.css?v=3.0.1">
 </head>
 <body data-sectie="rol" data-pagina="beheer">
     <div id="zs-kop"></div>
-    <script src="../js/site.js?v=3.0.0"></script>
+    <script src="../js/site.js?v=3.0.1"></script>
 
     <main>
         <h2 id="beheer-en-keyusers">Beheer en keyusers</h2>
-        <p class="zs-intro">Houd je de keten in de gaten? Hier staat hoe je nagaat of alles werkt, en wat je doet als het niet werkt.</p>
+        <p class="zs-intro">Zo hangt de keten in elkaar, en hier gaat het vaak mis.</p>
 
         <div class="zs-kaarten">
-            <section class="zs-kaart" id="architectuur">
-                <h3 id="hoe-hangt-de-keten-in-elkaar">Hoe hangt de keten in elkaar?</h3>
-                <p>Op de ketenkaart zie je alle systemen per lijn. Tik op een station voor de koppelingen en waar het mis kan gaan.</p>
-                <p>Bij <strong>Certificaten en koppelingen</strong> staat welke certificaten we meten, hoe lang ze nog geldig zijn, en per koppeling waar het mis kan gaan.</p>
+            <section class="zs-kaart" id="keten">
+                <h3 id="de-keten">De keten</h3>
+                <p>Alle systemen en hoe ze aan elkaar hangen.</p>
                 <a class="zs-knop" href="../keten.html">Ketenkaart</a>
+            </section>
+
+            <section class="zs-kaart" id="misgaat">
+                <h3 id="wat-gaat-er-vaak-mis">Wat gaat er vaak mis?</h3>
+                <ul>
+                    <li><strong>Certificaat verlopen.</strong> Twee systemen kunnen niet meer met elkaar praten.</li>
+                    <li><strong>Adres gewijzigd.</strong> Het ene systeem stuurt naar een oud adres.</li>
+                    <li><strong>Niet ingesteld.</strong> De inwoner ziet een document niet op de PIP. Dat is een instelling, geen storing.</li>
+                </ul>
                 <a class="zs-knop licht" href="../koppelingen.html">Certificaten en koppelingen</a>
             </section>
 
-            <section class="zs-kaart" id="storing-melden">
-                <h3 id="storing-voor-iedereen-zichtbaar-maken">Storing voor iedereen zichtbaar maken</h3>
-                <p>Zet het station in het bestand <code>data/storingen.json</code>. De melding staat dan bij Certificaten en koppelingen.</p>
-                <pre class="zs-code">{ "stations": {
-    "rxe": { "niveau": "storing",
-             "melding": "Certificaat verlopen",
-             "sinds": "2026-12-08" } },
-  "test": {
-    "dds": { "niveau": "letop",
-             "melding": "Koppeling test-DDS staat aan" } } }</pre>
-                <p class="klein"><code>stations</code> is productie, <code>test</code> is de testomgeving. Niveaus: ok, letop, storing. Haal de regel weg als het weer werkt.</p>
-                <a class="zs-knop licht" href="https://github.com/mailbvandongen-eng/zaaksysteem/edit/main/data/storingen.json" target="_blank" rel="noopener">Bestand bewerken op GitHub</a>
-            </section>
-
-            <section class="zs-kaart" id="meting">
-                <h3 id="automatische-meting">Automatische meting</h3>
-                <p>Elk kwartier worden de openbare stations van productie gemeten: de website, DigiD, het e-loket (SIMform) en eDiensten. Van de testomgeving: de preproductie-formulieren. Ook hoe lang het certificaat nog geldig is. Alles staat bij <a href="../koppelingen.html">Certificaten en koppelingen</a>.</p>
-                <ul>
-                    <li>Oranje: certificaat verloopt binnen 30 dagen, of het station is traag.</li>
-                    <li>Rood: geen antwoord, foutmelding of certificaat afgekeurd.</li>
-                    <li>Grijs: nog geen meting, of de laatste is ouder dan 2 uur.</li>
-                </ul>
-            </section>
-
             <section class="zs-kaart" id="testomgeving">
-                <h3 id="testomgeving-burgerzaken">Testomgeving Burgerzaken</h3>
-                <p>Burgerzaken-test levert gegevens aan de BRP, en dus aan DDS.</p>
-                <ul>
-                    <li><strong>Koppeling test-DDS aan:</strong> gooi je de familie Duck weg, dan maakt DDS alle gekoppelde testdatabases leeg waar de Ducks in staan.</li>
-                    <li><strong>Koppeling test-DDS uit:</strong> de andere testsystemen blijven onaangeroerd.</li>
-                </ul>
-                <p class="klein">Check dus eerst of de koppeling aan of uit staat.</p>
+                <h3 id="testen">Testen</h3>
+                <p>Gooi geen testpersonen weg in Burgerzaken-test. Ze kunnen dan ook uit de andere testsystemen verdwijnen.</p>
             </section>
 
-            <section class="zs-kaart" id="oorzaken">
-                <h3 id="wat-er-vaak-misgaat">Wat er vaak misgaat</h3>
-                <ul>
-                    <li><strong>Certificaat verlopen</strong>: de koppeling stopt zonder duidelijke melding.</li>
-                    <li><strong>Endpoint gewijzigd</strong>: het adres is veranderd, maar de koppeling niet.</li>
-                    <li><strong>DDS niet bijgewerkt</strong>: systemen hebben oude persoonsgegevens.</li>
-                    <li><strong>Niet ingericht</strong>: zaaktype of documenttype staat niet aan in Enable-U. Niks ingericht is niks zichtbaar op de PIP. Dat is een instelling, geen storing.</li>
-                </ul>
-                <a class="zs-knop licht" href="../naslag/begrippen.html">Begrippen</a>
-            </section>
-
-            <section class="zs-kaart" id="meetpunt">
-                <h3 id="meetpunt-binnen-de-gemeente">Meetpunt binnen de gemeente</h3>
-                <p>Interne systemen zijn van buitenaf niet te meten. Met een klein meetpunt in het eigen netwerk gaan die lampjes ook vanzelf. De uitleg voor ICT staat klaar.</p>
-                <a class="zs-knop licht" href="https://github.com/mailbvandongen-eng/zaaksysteem/blob/main/docs/meetpunt-ict.md" target="_blank" rel="noopener">Uitleg voor ICT</a>
-            </section>
-
-            <section class="zs-kaart" id="ontwikkeling">
-                <h3 id="ontwikkelaar-of-projectleider">Ontwikkelaar of projectleider?</h3>
-                <p>Een nieuw zaaktype aansluiten gaat in vaste stappen, met afspraken tussen alle partijen.</p>
-                <a class="zs-knop licht" href="../implementatie/stappenplan.html">Stappenplan</a>
-                <a class="zs-knop licht" href="../implementatie/7-vinkjes.html">Ketenafstemming</a>
+            <section class="zs-kaart" id="aansluiten">
+                <h3 id="een-proces-aansluiten">Een proces aansluiten</h3>
+                <p>Wat verandert er, en welke stappen zet je?</p>
+                <a class="zs-knop licht" href="../implementatie/omzetten.html">Wat verandert er</a>
             </section>
         </div>
     </main>

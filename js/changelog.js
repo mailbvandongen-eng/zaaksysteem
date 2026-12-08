@@ -4,6 +4,14 @@
 
 const changelog = [
     {
+        versie: "3.0.1",
+        datum: "2026-12-09",
+        wijzigingen: [
+            "Pagina Beheer en keyusers kort en eenvoudig gemaakt, zonder technische uitleg",
+            "Minder vaktaal bij certificaten en koppelingen"
+        ]
+    },
+    {
         versie: "3.0.0",
         datum: "2026-12-09",
         wijzigingen: [
