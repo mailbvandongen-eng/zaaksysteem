@@ -295,3 +295,34 @@ body.zs main * { scroll-margin-top: calc(var(--kop-h) + var(--sub-h) + 12px); sc
 .tr-tak.nee { border-color: color-mix(in srgb, #D93025 35%, transparent); }
 .tr-tak > .zs-label { align-self: flex-start; }
 @media (max-width: 700px) { .tr-splitsing { grid-template-columns: 1fr; } }
+
+/* ---------- Startpagina ---------- */
+.st-stand { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: .4rem 0 .5rem; }
+.st-tegel { display: flex; flex-direction: column; gap: .1rem; padding: .8rem 1rem; border-radius: 14px; background: var(--zs-kaart); border: 1px solid var(--zs-rand); text-decoration: none; color: var(--text); min-height: 44px; }
+.st-tegel strong { font-size: 1.5rem; line-height: 1.1; color: var(--primary); }
+.st-tegel span { font-size: .85rem; color: var(--zs-tekst2); }
+@media (max-width: 700px) { .st-stand { grid-template-columns: 1fr 1fr; } .st-tegel strong { font-size: 1.25rem; } }
+
+.st-lijnen { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.st-lijn {
+    display: flex; flex-direction: column; padding: .9rem 1rem 1rem; border-radius: 14px; text-decoration: none; color: var(--text);
+    background: var(--zs-kaart); border: 1px solid var(--zs-rand); border-top: 6px solid var(--lijn);
+}
+.st-lijn:hover { border-color: var(--lijn); }
+.st-naam { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--zs-tekst2); }
+.st-vraag { font-size: 1.05rem; margin: .1rem 0 .7rem; }
+.st-strook { list-style: none; margin: 0 0 .7rem; padding: 0; position: relative; }
+.st-strook::before { content: ''; position: absolute; left: 5px; top: .55rem; bottom: .55rem; width: 4px; border-radius: 2px; background: var(--lijn); }
+.st-strook li { position: relative; margin: 0; padding: .12rem 0 .12rem 1.5rem; font-size: .9rem; line-height: 1.45; }
+.st-strook li::before { content: ''; position: absolute; left: 0; top: 50%; margin-top: -7px; width: 8px; height: 8px; border-radius: 50%; background: var(--zs-kaart); border: 3px solid var(--lijn); }
+.st-strook li.wissel { font-style: italic; }
+.st-strook li.wissel::before { border-radius: 3px; }
+.st-tegel.tekst strong { font-size: 1.1rem; line-height: 1.25; }
+.st-test { margin-top: auto; font-weight: 600; font-size: .9rem; color: var(--lijn); }
+@media (prefers-color-scheme: dark) { .st-test { color: var(--text); } }
+
+.st-ingangen { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.st-ingang { display: flex; flex-direction: column; gap: .15rem; padding: .85rem 1rem; min-height: 44px; border-radius: 12px; background: var(--zs-kaart); border: 1px solid var(--zs-rand); text-decoration: none; color: var(--text); }
+.st-ingang:hover { border-color: var(--primary-light); }
+.st-ingang span { font-size: .85rem; color: var(--zs-tekst2); }
+.st-ingang.test { border-style: dashed; }

@@ -2,9 +2,62 @@
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
-    <title>Spoorbaan - Zaaksysteem-keten</title>
-    <meta http-equiv="refresh" content="0; url=index.html">
-    <script>location.replace('index.html' + location.search + location.hash);</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Ketentest - Zaaksysteem-keten - Gemeente Westland</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="css/style.css?v=2.2.0">
+    <link rel="stylesheet" href="css/site.css?v=2.2.0">
+    <link rel="stylesheet" href="css/keten.css?v=2.2.0">
 </head>
-<body><p>De spoorbaan staat nu op de <a href="index.html">startpagina</a>.</p></body>
+<body data-sectie="ketentest" data-pagina="ketentest" class="keten-pagina">
+    <div id="zs-kop"></div>
+    <script src="js/site.js?v=2.2.0"></script>
+
+
+    <main>
+        <section class="kt-kop">
+            <h2>Ketentest</h2>
+            <p class="zs-intro">Checklist voor het testen. Kies een lijn en tik op Nalopen: per station Ja of Nee. Bij Nee zie je de mogelijke oorzaken.</p>
+            <div class="kt-status" id="kt-status" aria-live="polite">
+                <div class="kt-status-regel">
+                    <span class="kt-sein" id="kt-sein" aria-hidden="true"></span>
+                    <strong id="kt-status-titel">Laden…</strong>
+                </div>
+                <div class="kt-tellers" id="kt-tellers"></div>
+                <div class="kt-problemen" id="kt-problemen"></div>
+                <div class="kt-tijd" id="kt-tijd"></div>
+            </div>
+            <ul class="kt-legenda" aria-label="Legenda">
+                <li><span class="kt-lamp ok"></span>Werkt</li>
+                <li><span class="kt-lamp letop"></span>Let op</li>
+                <li><span class="kt-lamp storing"></span>Storing</li>
+                <li><span class="kt-lamp onbekend"></span>Nog niet nagelopen</li>
+                <li><span class="kt-overstap"></span>Overstap</li>
+                <li><span class="kt-koppeling"></span>Koppeling</li>
+                <li><span class="kt-wissel-teken"></span>Wissel</li>
+                <li><span class="kt-gestremd"></span>Gestremd</li>
+            </ul>
+        </section>
+
+        <div class="kt-tabs" role="tablist" id="kt-tabs"></div>
+        <div class="kt-lijnen" id="kt-lijnen"></div>
+    </main>
+
+    <div class="kt-achtergrond" id="kt-achtergrond" hidden></div>
+    <aside class="kt-paneel" id="kt-paneel" role="dialog" aria-modal="true" aria-labelledby="kt-paneel-naam" hidden>
+        <button class="kt-sluit" id="kt-sluit" aria-label="Sluiten">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <div id="kt-paneel-inhoud"></div>
+    </aside>
+
+    <footer>
+        <p>Zaaksysteem Ketenvisualisatie - Gemeente Westland</p>
+    </footer>
+
+    <script src="js/keten-data.js?v=2.2.0"></script>
+    <script src="js/keten-status.js?v=2.2.0"></script>
+    <script src="js/keten.js?v=2.2.0"></script>
+</body>
 </html>

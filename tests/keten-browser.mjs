@@ -54,7 +54,7 @@ let n = 0; const ok = t => { n++; console.log('✓', t); };
 try {
     for (const schema of ['light', 'dark']) {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: schema });
-        await page.goto(basis + 'index.html');
+        await page.goto(basis + 'keten.html');
         await page.waitForSelector('.kt-tellers span');
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Gecontroleerd'));
         assert.match(await page.textContent('#kt-status-titel'), /1 station vraagt aandacht/, 'certificaat website bijna verlopen');
@@ -81,7 +81,7 @@ try {
     // Nalopen: Ja/Nee per station, oorzaken, samenvatting, onthouden, wissen
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: 'light' });
-        await page.goto(basis + 'index.html#aanvullen');
+        await page.goto(basis + 'keten.html#aanvullen');
         await page.waitForFunction(() => document.getElementById('kt-tijd').textContent.includes('Gecontroleerd'));
         const u = page.locator('#lijn-aanvullen .kt-uitleg');
         await page.click('#lijn-aanvullen .kt-rit-knop.nalopen');
@@ -149,7 +149,7 @@ try {
     // Meerijden en DDS-storing
     {
         const { ctx, page } = await nieuw(wk, { ...iphone, colorScheme: 'dark' });
-        await page.goto(basis + 'index.html#aanvullen');
+        await page.goto(basis + 'keten.html#aanvullen');
         await page.waitForSelector('.kt-tellers span');
         await page.click('#lijn-aanvullen .kt-rit-knop[data-rit="1"]');
         const u = page.locator('#lijn-aanvullen .kt-uitleg');
@@ -178,7 +178,7 @@ try {
     // Opbouw op elke pagina: kop, submenu, tabbalk onderin, niets valt over elkaar, geen zijwaarts scrollen
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
-        const paginas = ['index.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
+        const paginas = ['index.html', 'keten.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
             'componenten/pip.html', 'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html',
             'naslag/zaaktypen.html', 'naslag/begrippen.html'];
         for (const p of paginas) {
@@ -199,9 +199,22 @@ try {
             assert.equal(m.actief, 1, p + ': één ingang actief');
             await geenOverloop(page);
         }
-        await page.goto(basis + 'keten.html#papier');
-        await page.waitForURL(/index\.html/);
-        ok('Alle 12 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt; oude link keten.html werkt');
+        ok('Alle 13 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt');
+
+        // Startpagina: inleiding, stand van zaken uit de gegevens, lijnen linken naar de ketentest
+        await page.goto(basis + 'index.html');
+        assert.match(await page.textContent('main h2'), /Zaakgericht werken/);
+        assert.match(await page.textContent('#st-stand'), /22\s*zaaktypen aangesloten/);
+        assert.match(await page.textContent('#st-stand'), /9\s*daarvan Burgerzaken/);
+        assert.match(await page.textContent('#st-stand'), /Binnenkort live/);
+        assert.equal(await page.locator('.st-lijn').count(), 6);
+        assert.deepEqual(await page.$$eval('.zs-tabbalk .zs-tab span', e => e.map(x => x.textContent)), ['Start', 'Mijn rol', 'Aansluiten', 'Naslag', 'Ketentest']);
+        await page.screenshot({ path: `${uit}/iphone-start.png`, fullPage: true });
+        await page.click('.st-lijn[href="keten.html#aanvragen"]');
+        await page.waitForURL(/keten\.html#aanvragen/);
+        assert.equal(await page.getAttribute('#tab-aanvragen', 'aria-selected'), 'true');
+        assert.match(await page.textContent('main h2'), /Ketentest/);
+        ok('Start: inleiding, stand van zaken, vier vragen → juiste lijn in de ketentest; Ketentest achteraan');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -294,7 +307,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.1\.1/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.2\.0/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');
@@ -322,7 +335,7 @@ const ch = await pw.chromium.launch(process.env.CHROMIUM ? { executablePath: pro
 try {
     for (const schema of ['light', 'dark']) {
         const { ctx, page, fouten } = await nieuw(ch, { viewport: { width: 1440, height: 1000 }, colorScheme: schema });
-        await page.goto(basis + 'index.html');
+        await page.goto(basis + 'keten.html');
         await page.waitForSelector('.kt-tellers span');
         assert.ok(await page.isHidden('#kt-tabs'));
         for (const id of ['aanvullen', 'vragen', 'aanvragen', 'inzien', 'antwoord', 'brpstroom']) assert.ok(await page.isVisible('#lijn-' + id));
@@ -332,7 +345,7 @@ try {
         await page.waitForURL(/systemen/);
         await page.click('.zs-sub a:has-text("Begrippen")');
         await page.waitForURL(/begrippen/);
-        await page.goto(basis + 'index.html');
+        await page.goto(basis + 'keten.html');
         await page.waitForSelector('.kt-tellers span');
         await page.screenshot({ path: `${uit}/desktop-${schema}.png`, fullPage: true });
         await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');

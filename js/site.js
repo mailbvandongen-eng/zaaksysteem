@@ -5,12 +5,14 @@
 (function () {
     'use strict';
 
-    const VERSIE = '2.1.1';
+    const VERSIE = '2.2.0';
     const script = document.currentScript;
     const BASIS = new URL('..', script.src).href; // map van de site
     const url = p => new URL(p, BASIS).href;
 
     const ICOON = {
+        start: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        ketentest: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
         keten: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
         rol: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
         aansluiten: '<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
@@ -22,7 +24,7 @@
     const svg = (naam, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}" aria-hidden="true">${ICOON[naam]}</svg>`;
 
     const SECTIES = [
-        { id: 'keten', naam: 'Keten', paginas: [['keten', 'index.html', 'Spoorbaan']] },
+        { id: 'start', naam: 'Start', paginas: [['start', 'index.html', 'Start']] },
         { id: 'rol', naam: 'Mijn rol', paginas: [
             ['beheer', 'rol/beheer.html', 'Beheer en keyusers'],
             ['registratie', 'rol/registratie.html', 'Team Registratie'],
@@ -36,11 +38,12 @@
         { id: 'naslag', naam: 'Naslag', paginas: [
             ['systemen', 'componenten/systemen.html', 'Systemen'],
             ['zaaktypen', 'naslag/zaaktypen.html', 'Zaaktypen'],
-            ['begrippen', 'naslag/begrippen.html', 'Begrippen']] }
+            ['begrippen', 'naslag/begrippen.html', 'Begrippen']] },
+        { id: 'ketentest', naam: 'Ketentest', paginas: [['ketentest', 'keten.html', 'Ketentest']] }
     ];
 
     const body = document.body;
-    const sectieId = body.dataset.sectie || 'keten';
+    const sectieId = body.dataset.sectie || 'start';
     const paginaId = body.dataset.pagina || '';
     const sectie = SECTIES.find(s => s.id === sectieId) || SECTIES[0];
     body.classList.add('zs');
@@ -53,7 +56,7 @@
     const kop = document.createElement('header');
     kop.className = 'zs-kop';
     kop.innerHTML = `
-        <a class="zs-logo" href="${url('index.html')}" aria-label="Naar de spoorbaan">
+        <a class="zs-logo" href="${url('index.html')}" aria-label="Naar de startpagina">
             <img src="https://www.gemeentewestland.nl/fileadmin/Gemeente_Westland/site_assets/logowestland.svg" alt="Gemeente Westland">
         </a>
         <span class="zs-titel">Zaaksysteem-keten</span>
@@ -178,7 +181,7 @@
         const g = n => (typeof window[n] !== 'undefined' ? window[n] : globalVan(n));
         const items = [];
         const S = g('KETEN_STATIONS') || {};
-        for (const [id, st] of Object.entries(S)) items.push({ soort: 'Station', titel: st.naam, tekst: [st.leverancier, st.wat, st.check && st.check.vraag].filter(Boolean).join(' · '), href: url('index.html') + '?station=' + id });
+        for (const [id, st] of Object.entries(S)) items.push({ soort: 'Station', titel: st.naam, tekst: [st.leverancier, st.wat, st.check && st.check.vraag].filter(Boolean).join(' · '), href: url('keten.html') + '?station=' + id });
         for (const s of g('SYSTEMEN') || []) items.push({ soort: 'Systeem', titel: s.naam, tekst: [s.leverancier, s.wat, (s.punten || []).join(', '), s.koppeling].filter(Boolean).join(' · '), href: url('componenten/systemen.html') + '#sys-' + s.id });
         const statusNaam = { live: 'aangesloten', gepland: 'gepland', niet: 'niet aangesloten' };
         for (const z of g('ZAAKTYPEN') || []) items.push({ soort: 'Zaaktype', titel: z.naam, tekst: [z.domein, statusNaam[z.status], z.toelichting].filter(Boolean).join(' · '), href: url('naslag/zaaktypen.html') + '?zoek=' + encodeURIComponent(z.naam) });
@@ -235,7 +238,7 @@
         await bouwIndex();
         const toon = () => {
             const q = veld.value.trim();
-            if (!q) { res.innerHTML = '<p class="zs-leeg">Zoek in de spoorbaan, systemen, zaaktypen, documenttypen, begrippen en alle pagina\'s.</p>'; return; }
+            if (!q) { res.innerHTML = '<p class="zs-leeg">Zoek in de ketentest, systemen, zaaktypen, documenttypen, begrippen en alle pagina\'s.</p>'; return; }
             const termen = norm(q).split(/\s+/).filter(Boolean);
             const r = zoek(q);
             res.innerHTML = r.length ? r.map(i => `

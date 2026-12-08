@@ -4,6 +4,15 @@
 
 const changelog = [
     {
+        versie: "2.2.0",
+        datum: "2026-12-08",
+        wijzigingen: [
+            "Nieuwe startpagina met een korte inleiding, de stand van zaken en de keten in vier vragen",
+            "De spoorbaan heet nu Ketentest en staat achteraan: een checklist om de keten na te lopen bij het testen",
+            "Balieprocessen: de route van nagezonden post wordt nog uitgezocht"
+        ]
+    },
+    {
         versie: "2.1.1",
         datum: "2026-12-08",
         wijzigingen: [

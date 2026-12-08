@@ -2,12 +2,11 @@
 
 ## Opbouw (sinds 2.0.0, 8-12-2026)
 
-- Vier ingangen (Bob: vooral voor beheerders en keyusers, ook ontwikkelaar en projectleider): **Keten** (`index.html`, de spoorbaan), **Mijn rol** (`rol/beheer.html`, `perspectief/*`, `componenten/pip.html`), **Aansluiten** (`implementatie/*`), **Naslag** (`componenten/systemen.html`, `naslag/zaaktypen.html`, `naslag/begrippen.html`).
+- Ingangen in deze volgorde (Bob 8-12: logische volgorde, ketentest achteraan als checklist bij testen; vooral voor beheerders en keyusers, ook ontwikkelaar en projectleider): **Start** (`index.html`, inleiding + stand van zaken + vier vragen, `js/start.js`), **Mijn rol** (`rol/beheer.html`, `rol/registratie.html`, `perspectief/*`, `componenten/pip.html`), **Aansluiten** (`implementatie/*`), **Naslag** (`componenten/systemen.html`, `naslag/zaaktypen.html`, `naslag/begrippen.html`), **Ketentest** (`keten.html`, de spoorbaan met nalopen).
 - Elke pagina: `<body data-sectie=".." data-pagina="..">` + `<div id="zs-kop"></div><script src="js/site.js?v=..."></script>`. `js/site.js` maakt kop, submenu, tabbalk (telefoon), zoeken, versie, wijzigingen-scherm en update-melding. Opmaak in `css/site.css` (ook donker). Nieuwe pagina → ook in `SECTIES` in `js/site.js`.
 - Eén bron voor gegevens: `js/data-systemen.js`, `js/data-zaaktypen.js` (incl. Enable-U-filter), `js/data-begrippen.js`, `js/keten-data.js`. Pagina's renderen via `js/naslag.js`. Niet dubbel in HTML zetten.
 - Zoekindex van de tekstpagina's: `node tools/zoekindex.mjs` na elke tekstwijziging (geeft koppen ook een id).
 - Versie (semver) op één plek: `node tools/versie.mjs 2.0.1` zet `js/site.js`, `versie.json` en alle `?v=`. Bovenste item in `js/changelog.js` krijgt dezelfde `versie`.
-- `keten.html` stuurt door naar `index.html` (oude links).
 - Geen inloggegevens in deze openbare repo (test bewaakt dat).
 
 ## Changelog bijwerken (VERPLICHT)

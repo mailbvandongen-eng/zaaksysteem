@@ -17,7 +17,7 @@ const BEGRIPPEN = [
     ['Integraal klantbeeld', 'Alle zaken van een inwoner of adres op één scherm, in Rx.Front. Het KCC ziet direct de status en de behandelaar.'],
     ['Ketenafstemming', 'De afspraken tussen alle partijen voordat een zaaktype live gaat. Pas als iedereen akkoord is, gaat het live.'],
     ['Keyuser', 'Een ervaren gebruiker die het proces goed kent, meetest en collega\'s helpt.'],
-    ['Nalopen', 'Op de spoorbaan station voor station nagaan of het werkt: Ja of Nee. Bij Nee zie je de mogelijke oorzaken.'],
+    ['Nalopen', 'In de ketentest station voor station nagaan of het werkt: Ja of Nee. Bij Nee zie je de mogelijke oorzaken.'],
     ['Notificatie', 'Een bericht per e-mail aan de inwoner dat er iets veranderd is of klaarstaat op de PIP. Vervangt de brief bij aangesloten zaaktypen. Per zaaktype ingericht.'],
     ['Overdrachtsdocument', 'Het formulier waarmee de proceseigenaar akkoord geeft en het proces overdraagt bij het aansluiten van een zaaktype.'],
     ['PIP', 'Persoonlijke Internet Pagina. Hier ziet de inwoner de eigen zaken en documenten, en kan stukken toevoegen. Nog niet live, komt binnenkort.'],

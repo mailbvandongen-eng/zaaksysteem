@@ -91,7 +91,7 @@
                         ${s.punten && s.punten.length ? `<ul>${s.punten.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
                         ${s.koppeling ? `<p class="klein"><strong>Koppeling:</strong> ${esc(s.koppeling)}</p>` : ''}
                         ${s.noot ? `<p class="nl-noot">${esc(s.noot)}</p>` : ''}
-                        ${opSpoor(s.id) ? `<a class="nl-spoorlink" href="${pre}index.html?station=${esc(s.id)}">Bekijk op de spoorbaan</a>` : ''}
+                        ${opSpoor(s.id) ? `<a class="nl-spoorlink" href="${pre}keten.html?station=${esc(s.id)}">Bekijk in de ketentest</a>` : ''}
                     </section>`).join('')}</div>`;
             }).join('') || '<p class="klein">Geen systeem gevonden.</p>';
         }
