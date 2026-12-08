@@ -274,7 +274,8 @@ try {
         await page.fill('#tr-zoek', 'hondenbelasting');
         assert.match(await page.textContent('#tr-uitkomst'), /Niet gevonden.*Kofax/s);
         await page.fill('#tr-zoek', 'verhuizing');
-        assert.match(await page.textContent('#tr-uitkomst'), /Doorgeven verhuizing.*Aangesloten.*Balieprocessen.*Niet aangesloten/s);
+        assert.match(await page.textContent('#tr-uitkomst'), /Doorgeven verhuizing.*Aangesloten.*Balieprocessen.*Niet aangesloten.*Centric Burgerzaken/s);
+        assert.ok(!/Balieprocessen[^]*Kofax/.test(await page.textContent('#tr-uitkomst')), 'geen onbevestigde route bij balieprocessen');
         await page.screenshot({ path: `${uit}/iphone-registratie.png`, fullPage: true });
         ok('Team Registratie: zoekhulp geeft Dyanix of Kofax, ook voor onbekend onderwerp');
         assert.deepEqual(fouten, []);
@@ -293,7 +294,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.1\.0/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.1\.1/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');

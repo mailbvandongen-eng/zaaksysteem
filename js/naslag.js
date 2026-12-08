@@ -115,9 +115,10 @@
     // ---------- Team Registratie: welke route volgt een stuk? ----------
     function registratie() {
         const zoek = $('tr-zoek'), uit = $('tr-uitkomst');
+        // postroute: alleen tonen als die vaststaat. Balieprocessen blijven in Centric BZ; route van nagezonden post nog niet bevestigd.
         const route = z => z.status === 'live'
             ? '<span class="zs-label live">Aangesloten</span><span class="tr-pijl">Dyanix → werkvoorraad Rx.Enterprise</span>'
-            : '<span class="zs-label niet">Niet aangesloten</span><span class="tr-pijl">Kofax → werkvoorraad Corsa</span>';
+            : '<span class="zs-label niet">Niet aangesloten</span>' + (z.zoekwoorden && /balie/.test(z.zoekwoorden) ? '' : '<span class="tr-pijl">Kofax → werkvoorraad Corsa</span>');
         function toon() {
             const q = norm(zoek.value.trim());
             if (q.length < 2) { uit.innerHTML = ''; return; }

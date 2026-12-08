@@ -4,6 +4,13 @@
 
 const changelog = [
     {
+        versie: "2.1.1",
+        datum: "2026-12-08",
+        wijzigingen: [
+            "Team Registratie: bij balieprocessen staat geen postroute meer die nog niet is bevestigd"
+        ]
+    },
+    {
         versie: "2.1.0",
         datum: "2026-12-08",
         wijzigingen: [
