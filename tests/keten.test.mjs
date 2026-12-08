@@ -149,6 +149,21 @@ test('storingswijzer: elk symptoom verwijst naar bestaande stations op een besta
     }
 });
 
+test('testritten: elke stap op een bestaand station, met opdracht, vraag en oorzaken; geen wachtwoord', () => {
+    const { TESTRITTEN } = require('../js/data-testritten.js');
+    assert.ok(TESTRITTEN.length >= 1);
+    for (const r of TESTRITTEN) {
+        assert.ok(L.some(l => l.id === r.lijn), r.id);
+        for (const st of r.stappen) {
+            assert.ok(S[st.station], r.id + ' → ' + st.station);
+            assert.ok(st.opdracht && st.vraag, r.id + ': ' + st.titel);
+            assert.ok((st.oorzaken || (S[st.station].check || {}).oorzaken || []).length >= 2, r.id + ': oorzaken bij ' + st.titel);
+            if (st.link) assert.match(st.link[1], /^https:\/\//);
+        }
+        assert.ok(!/Duckstad|wachtwoord\s*[:=]/i.test(JSON.stringify(r).replace(/Wachtwoord: opvragen bij Bob/g, '')));
+    }
+});
+
 test('testgegevens bevatten geen wachtwoord', () => {
     const { KETEN_TESTINFO } = require('../js/keten-data.js');
     assert.ok(!/wachtwoord\s*[:=]|Duckstad/i.test(JSON.stringify(KETEN_TESTINFO).replace(/Wachtwoord: opvragen bij Bob/g, '')));

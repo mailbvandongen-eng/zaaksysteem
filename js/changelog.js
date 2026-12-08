@@ -4,6 +4,15 @@
 
 const changelog = [
     {
+        versie: "2.4.0",
+        datum: "2026-12-09",
+        wijzigingen: [
+            "Ketentest: nieuwe testrit Wmo-melding via preproductie. De trein is je testzaak: bij Ja rijdt hij door, bij Nee stopt hij en zie je de oorzaak",
+            "Elke stap heeft een concrete opdracht, met de link naar het testformulier of de PIP-test",
+            "Wat je in de testrit invult, telt ook mee op het dashboard bij Test"
+        ]
+    },
+    {
         versie: "2.3.1",
         datum: "2026-12-08",
         wijzigingen: [

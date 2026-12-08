@@ -147,6 +147,49 @@ try {
         await ctx.close();
     }
 
+    // Testrit: de trein is je testzaak
+    {
+        const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: 'light' });
+        await page.goto(basis + 'keten.html');
+        await page.waitForSelector('#rit .rit-stap');
+        assert.equal(await page.locator('#rit .rit-stap').count(), 9);
+        assert.match(await page.textContent('#rit .rit-stap.nu'), /Formulier openen.*preproductie/s);
+        const plek = () => page.$eval('#rit .rit-trein', e => e.style.transform);
+        const begin = await plek();
+        await page.screenshot({ path: `${uit}/iphone-testrit-start.png` });
+        for (let i = 0; i < 3; i++) await page.click('#rit .rit-ja');
+        await page.waitForTimeout(800);
+        assert.notEqual(await plek(), begin, 'trein rijdt door');
+        assert.equal(await page.locator('#rit .rit-stap.ok').count(), 3);
+        assert.match(await page.textContent('#rit .rit-stap.nu'), /Versturen/);
+        await page.click('#rit .rit-nee');
+        assert.match(await page.textContent('#rit .rit-uitslag'), /gestopt bij station 4: Versturen/);
+        assert.match(await page.textContent('#rit .rit-stap.storing'), /Waarschijnlijk A of B.*endpoint/s);
+        assert.ok(await page.$eval('#rit .rit-trein', e => e.classList.contains('gestopt')));
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: `${uit}/iphone-testrit-gestopt.png` });
+        assert.match(await page.textContent('#kt-status-titel'), /Storing op 1 station/, 'Nee telt als check voor SIMform');
+        await page.reload();
+        await page.waitForSelector('#rit .rit-stap.storing');
+        ok('Testrit: Ja → groen en door, Nee → trein stopt met oorzaken; blijft na herladen; telt mee als check');
+        await page.click('#rit .rit-opnieuw');
+        for (let i = 0; i < 6; i++) await page.click('#rit .rit-ja');
+        assert.match(await page.textContent('#rit .rit-uitslag'), /aangekomen: alle 9 stations werken/);
+        await page.waitForTimeout(800);
+        await page.screenshot({ path: `${uit}/iphone-testrit-klaar.png` });
+        await page.goto(basis + 'status.html');
+        await page.waitForSelector('.db-cel[data-station="suite4sd"][data-omgeving="test"]');
+        assert.match(await page.getAttribute('.db-cel[data-station="suite4sd"][data-omgeving="test"]', 'aria-label'), /Werkt/);
+        assert.doesNotMatch(await page.getAttribute('.db-cel[data-station="suite4sd"][data-omgeving="prod"]', 'aria-label'), /Werkt/);
+        await page.goto(basis + 'keten.html');
+        await page.click('#rit .rit-nieuw');
+        assert.equal(await page.locator('#rit .rit-stap.ok').count(), 0);
+        ok('Testrit: helemaal aangekomen; dashboard toont het bij test, niet bij productie; nieuwe rit');
+        await page.evaluate(() => localStorage.clear());
+        assert.deepEqual(fouten, []);
+        await ctx.close();
+    }
+
     // Meerijden en DDS-storing
     {
         const { ctx, page } = await nieuw(wk, { ...iphone, colorScheme: 'dark' });
@@ -349,7 +392,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.3\.1/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.4\.0/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');

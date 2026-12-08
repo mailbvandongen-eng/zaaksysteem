@@ -546,6 +546,9 @@
         });
         setInterval(() => { if (document.visibilityState === 'visible') laad(); }, VERVERS_MS);
 
+        // Voor de testrit (js/testrit.js): checks delen, zodat lampjes en dashboard meelopen
+        window.KT = { zetCheck: (id, u) => { zetCheck(id, u); herteken(); }, ICOON };
+
         teken();
         laad();
         browserCheck(STATIONS).then(b => { staat.browser = b; herteken(); });
