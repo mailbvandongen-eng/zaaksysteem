@@ -127,7 +127,7 @@ try {
         await page.click('#tab-aanvullen');
         await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');
         const w = await page.textContent('#kt-paneel');
-        assert.match(w, /10 producten/); assert.match(w, /balieprocessen/); assert.match(w, /Dyanix/); assert.match(w, /brief/);
+        assert.match(w, /9 producten/); assert.match(w, /balieprocessen/); assert.match(w, /Dyanix/); assert.match(w, /brief/);
         await page.screenshot({ path: `${uit}/iphone-paneel-wissel.png` });
         await page.click('#kt-sluit');
         ok('Paneel: check met Ja/Nee, wissel met uitleg');
@@ -178,7 +178,7 @@ try {
     // Opbouw op elke pagina: kop, submenu, tabbalk onderin, niets valt over elkaar, geen zijwaarts scrollen
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
-        const paginas = ['index.html', 'rol/beheer.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
+        const paginas = ['index.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
             'componenten/pip.html', 'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html',
             'naslag/zaaktypen.html', 'naslag/begrippen.html'];
         for (const p of paginas) {
@@ -201,7 +201,7 @@ try {
         }
         await page.goto(basis + 'keten.html#papier');
         await page.waitForURL(/index\.html/);
-        ok('Alle 11 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt; oude link keten.html werkt');
+        ok('Alle 12 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt; oude link keten.html werkt');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -265,6 +265,18 @@ try {
         assert.match(await page.textContent('#nl-live'), /Uittreksel BRP/);
         assert.match(await page.textContent('#nl-live'), /Gehandicaptenparkeerkaart/);
         ok('Ketenafstemming: live zaaktypen uit dezelfde bron');
+
+        await page.goto(basis + 'rol/registratie.html');
+        await page.fill('#tr-zoek', 'starters');
+        assert.match(await page.textContent('#tr-uitkomst'), /Starterslening.*Aangesloten.*Dyanix/s);
+        await page.fill('#tr-zoek', 'wmo');
+        assert.match(await page.textContent('#tr-uitkomst'), /WMO melding.*Niet aangesloten.*Kofax/s);
+        await page.fill('#tr-zoek', 'hondenbelasting');
+        assert.match(await page.textContent('#tr-uitkomst'), /Niet gevonden.*Kofax/s);
+        await page.fill('#tr-zoek', 'verhuizing');
+        assert.match(await page.textContent('#tr-uitkomst'), /Doorgeven verhuizing.*Aangesloten.*Balieprocessen.*Niet aangesloten/s);
+        await page.screenshot({ path: `${uit}/iphone-registratie.png`, fullPage: true });
+        ok('Team Registratie: zoekhulp geeft Dyanix of Kofax, ook voor onbekend onderwerp');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -281,7 +293,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.0\.0/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 2\.1\.0/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');
@@ -292,7 +304,7 @@ try {
         await page.click('#zs-versie');
         await page.waitForSelector('#zs-wijzigingen');
         await page.keyboard.press('Escape');
-        serverVersie = '2.0.1';
+        serverVersie = '9.9.9';
         await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
         await page.reload();
         await page.waitForSelector('#zs-update:not([hidden])');

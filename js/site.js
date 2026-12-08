@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    const VERSIE = '2.0.0';
+    const VERSIE = '2.1.0';
     const script = document.currentScript;
     const BASIS = new URL('..', script.src).href; // map van de site
     const url = p => new URL(p, BASIS).href;
@@ -25,6 +25,7 @@
         { id: 'keten', naam: 'Keten', paginas: [['keten', 'index.html', 'Spoorbaan']] },
         { id: 'rol', naam: 'Mijn rol', paginas: [
             ['beheer', 'rol/beheer.html', 'Beheer en keyusers'],
+            ['registratie', 'rol/registratie.html', 'Team Registratie'],
             ['behandelaar', 'perspectief/behandelaar.html', 'Behandelaar'],
             ['kcc', 'perspectief/kcc.html', 'KCC'],
             ['inwoner', 'perspectief/aanvrager.html', 'Inwoner'],

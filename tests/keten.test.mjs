@@ -68,7 +68,7 @@ test('wissel aangesloten: Dyanix → Rx.E, Kofax → Corsa, mail of brief', () =
     for (const v of ['aangesloten>dyanix', 'dyanix>rxe', 'aangesloten>kofax', 'kofax>corsa']) assert.ok(aanv.includes(v), v);
     const antw = L.find(l => l.id === 'antwoord').verbindingen.map(v => v.join('>'));
     for (const v of ['aangesloten>rxe', 'rxe>mail', 'aangesloten>brief']) assert.ok(antw.includes(v), v);
-    assert.match(S.aangesloten.wissel.map(w => w.join(' ')).join(' '), /10 producten.*balieprocessen/);
+    assert.match(S.aangesloten.wissel.map(w => w.join(' ')).join(' '), /9 producten.*balieprocessen/);
 });
 
 test('beoordeelMeting: kleuren', () => {

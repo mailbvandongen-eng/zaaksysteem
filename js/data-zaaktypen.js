@@ -27,7 +27,7 @@ const ZAAKTYPEN = [
     { naam: "Afschrift burgerlijke stand", domein: "Burgerzaken", status: 'live', systeem: 'centricbz', kanaal: 'Centric eDiensten' },
     { naam: "Uittreksel BRP", domein: "Burgerzaken", status: 'live', systeem: 'centricbz', kanaal: 'Centric eDiensten' },
     { naam: 'Gehandicaptenparkeerkaart (GPK)', domein: 'Sociaal domein', status: 'live', systeem: 'suite4sd', kanaal: 'SIMform' },
-    { naam: 'Balieprocessen (zoals verhuizen aan de balie)', domein: 'Burgerzaken', status: 'niet', systeem: 'centricbz',
+    { naam: 'Balieprocessen (zoals verhuizen aan de balie)', domein: 'Burgerzaken', status: 'niet', systeem: 'centricbz', zoekwoorden: 'verhuizing verhuizen balie',
       toelichting: 'Blijven in Centric Burgerzaken. De zaak wordt direct gesloten en de documenten komen pas later; dat is nu nog te ingewikkeld.' },
     { naam: 'WMO melding', domein: 'Sociaal domein', status: 'gepland', systeem: 'suite4sd', toelichting: 'Zorg: gestart, volgt na GPK.' },
     { naam: 'WMO aanvragen', domein: 'Sociaal domein', status: 'gepland', systeem: 'suite4sd', toelichting: 'Zorg: gestart, volgt na GPK.' },

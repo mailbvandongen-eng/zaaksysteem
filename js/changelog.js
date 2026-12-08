@@ -4,6 +4,14 @@
 
 const changelog = [
     {
+        versie: "2.1.0",
+        datum: "2026-12-08",
+        wijzigingen: [
+            "Nieuwe pagina Team Registratie: de route van een stuk, en een zoekhulp die laat zien of het via Dyanix of via Kofax gaat",
+            "Aantal aangesloten Burgerzaken-producten op de spoorbaan gecorrigeerd naar 9"
+        ]
+    },
+    {
         versie: "2.0.0",
         datum: "2026-12-08",
         wijzigingen: [

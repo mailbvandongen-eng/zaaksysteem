@@ -40,6 +40,11 @@ test('zaaktypen: bekend domein en status, systeem bestaat', () => {
     assert.equal(PIP_FILTER.reduce((n, f) => n + f.documenttypen.length, 0), 51, 'alle 51 documenttypen uit Ketenafstemming');
 });
 
+test('aantal aangesloten BZ-producten op de spoorbaan = lijst zaaktypen', () => {
+    const { KETEN_AANGESLOTEN_BZ } = require('../js/keten-data.js');
+    assert.equal(KETEN_AANGESLOTEN_BZ, ZAAKTYPEN.filter(z => z.domein === 'Burgerzaken' && z.status === 'live').length);
+});
+
 test('begrippen: uniek en ingevuld', () => {
     const namen = BEGRIPPEN.map(b => b[0].toLowerCase());
     assert.equal(new Set(namen).size, namen.length);
@@ -75,7 +80,7 @@ test('geen inloggegevens of interne adressen in de openbare site', () => {
 });
 
 test('elke pagina gebruikt de gedeelde opbouw', () => {
-    for (const p of ['index.html', 'rol/beheer.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
+    for (const p of ['index.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
         'componenten/pip.html', 'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html',
         'naslag/zaaktypen.html', 'naslag/begrippen.html']) {
         const s = fs.readFileSync(path.join(root, p), 'utf8');

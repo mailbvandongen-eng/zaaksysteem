@@ -8,7 +8,7 @@
 //   'geen'  → geen lampje (mensen, kanalen, wissels)
 // check: { vraag, test, oorzaken: [..] } — oorzaken zijn een eerste versie, nog na te kijken door Bob.
 
-const KETEN_AANGESLOTEN_BZ = 10; // aantal BZ-producten dat in Rx.Enterprise draait (Bob, 8-12-2026)
+const KETEN_AANGESLOTEN_BZ = 9; // aantal BZ-producten in Rx.Enterprise (Bob, 8-12-2026); test bewaakt dat dit gelijk is aan js/data-zaaktypen.js
 
 const KETEN_STATIONS = {
     // ---- kanalen en mensen ----

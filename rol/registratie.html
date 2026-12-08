@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <title>Team Registratie - Zaaksysteem-keten - Gemeente Westland</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/style.css?v=2.1.0">
+    <link rel="stylesheet" href="../css/site.css?v=2.1.0">
+</head>
+<body data-sectie="rol" data-pagina="registratie">
+    <div id="zs-kop"></div>
+    <script src="../js/site.js?v=2.1.0"></script>
+
+    <main>
+        <h2 id="team-registratie">Team Registratie</h2>
+        <p class="zs-intro">Alle post en e-mail komt bij jullie binnen. Hier zie je welke route een stuk volgt, en hoe je nagaat of die route werkt.</p>
+
+        <section class="zs-kaart tr-wissel" id="welke-route">
+            <h3 id="welke-route-2">Welke route?</h3>
+            <p>Typ waar het stuk over gaat. Je ziet meteen of het zaaktype is aangesloten op het zaaksysteem.</p>
+            <input type="search" class="zs-veld" id="tr-zoek" placeholder="Bijvoorbeeld verhuizing, Woo of starterslening" aria-label="Waar gaat het stuk over?" autocomplete="off">
+            <div id="tr-uitkomst" class="tr-uitkomst" aria-live="polite"></div>
+        </section>
+
+        <h3 class="zs-sectiekop" id="route">De route van een stuk</h3>
+        <div class="tr-route">
+            <div class="tr-stap"><span class="tr-nr">1</span><div><strong>Binnenkomst</strong>Een brief per post, een stuk dat aan de balie is afgegeven, of een e-mail.</div></div>
+            <div class="tr-stap"><span class="tr-nr">2</span><div><strong>Openen en sorteren</strong>Hoort het stuk bij een zaaktype dat is aangesloten op het zaaksysteem?</div></div>
+            <div class="tr-splitsing">
+                <div class="tr-tak ja">
+                    <span class="zs-label live">Ja, aangesloten</span>
+                    <div class="tr-stap"><span class="tr-nr">3</span><div><strong>Scannen met Dyanix</strong>De scan komt in de werkvoorraad BZ of SD in Rx.Enterprise.</div></div>
+                    <div class="tr-stap"><span class="tr-nr">4</span><div><strong>Toevoegen en toewijzen</strong>Voeg het stuk toe aan het bestaande dossier en wijs het toe aan de behandelaar.</div></div>
+                </div>
+                <div class="tr-tak nee">
+                    <span class="zs-label niet">Nee, niet aangesloten</span>
+                    <div class="tr-stap"><span class="tr-nr">3</span><div><strong>Scannen met Kofax</strong>De scan gaat naar de werkvoorraad BZ of SD in Corsa.</div></div>
+                    <div class="tr-stap"><span class="tr-nr">4</span><div><strong>Behandelaar pakt het op</strong>In Corsa, zoals voorheen.</div></div>
+                </div>
+            </div>
+        </div>
+        <p style="margin-top:.8rem"><a class="zs-knop licht" href="../index.html#aanvullen">Rijd mee op de spoorbaan</a></p>
+
+        <div class="zs-kaarten" style="margin-top:1.25rem">
+            <section class="zs-kaart" id="nalopen">
+                <h3 id="werkt-de-route">Werkt de route?</h3>
+                <p>Loop op de spoorbaan de lijn <strong>Aanvullen</strong> na. Je checkt dan Dyanix, de werkvoorraad in Rx.Enterprise, Kofax en Corsa, elk met Ja of Nee.</p>
+                <a class="zs-knop" href="../index.html#aanvullen">Lijn Aanvullen nalopen</a>
+            </section>
+
+            <section class="zs-kaart" id="e-mail">
+                <h3 id="e-mailformulieren">E-mailformulieren</h3>
+                <p>Oude formulieren die nog per e-mail binnenkomen en nog niet zijn omgezet, scan je met Kofax.</p>
+                <p class="klein">Zodra alle zaaktypen live zijn, verdwijnt deze werkstroom grotendeels.</p>
+            </section>
+
+            <section class="zs-kaart" id="aansluiten">
+                <h3 id="bij-een-nieuw-zaaktype">Bij een nieuw zaaktype</h3>
+                <p>Team Registratie is één van de zeven partijen die akkoord geven voordat een zaaktype live gaat. Jullie:</p>
+                <ul>
+                    <li>testen of gescande documenten in de juiste werkvoorraad komen;</li>
+                    <li>testen het toewijzen aan behandelaars;</li>
+                    <li>controleren of documenten aan bestaande dossiers kunnen worden toegevoegd;</li>
+                    <li>maken werkafspraken over poststromen met Postregistratie.</li>
+                </ul>
+                <a class="zs-knop licht" href="../implementatie/7-vinkjes.html">Ketenafstemming</a>
+            </section>
+        </div>
+    </main>
+
+    <footer></footer>
+    <script src="../js/data-systemen.js?v=2.1.0"></script>
+    <script src="../js/data-zaaktypen.js?v=2.1.0"></script>
+    <script src="../js/naslag.js?v=2.1.0"></script>
+</body>
+</html>

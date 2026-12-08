@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const PAGINAS = [
     ['perspectief/behandelaar.html', 'Behandelaar'], ['perspectief/kcc.html', 'KCC'], ['perspectief/aanvrager.html', 'Inwoner'],
     ['componenten/pip.html', 'PIP'], ['implementatie/stappenplan.html', 'Stappenplan'], ['implementatie/7-vinkjes.html', 'Ketenafstemming'],
-    ['rol/beheer.html', 'Beheer en keyusers']
+    ['rol/beheer.html', 'Beheer en keyusers'], ['rol/registratie.html', 'Team Registratie']
 ];
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const tekst = h => h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')

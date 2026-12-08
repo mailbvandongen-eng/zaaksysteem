@@ -32,7 +32,7 @@
         function toon() {
             const q = norm(zoek.value.trim());
             const lijst = ZAAKTYPEN.filter(z => (!domein || z.domein === domein) && (!status || z.status === status)
-                && (!q || norm([z.naam, z.domein, z.toelichting, systeemNaam(z.systeem)].join(' ')).includes(q)));
+                && (!q || norm([z.naam, z.domein, z.toelichting, z.zoekwoorden, systeemNaam(z.systeem)].join(' ')).includes(q)));
             const live = ZAAKTYPEN.filter(z => z.status === 'live').length;
             $('nl-telling').textContent = `${lijst.length} van ${ZAAKTYPEN.length} zaaktypen · ${live} aangesloten`;
             $('nl-lijst').innerHTML = ZAAKTYPE_DOMEINEN.map(d => {
@@ -112,6 +112,24 @@
         <p style="margin-top:.8rem"><a class="zs-knop licht" href="../naslag/zaaktypen.html">Alle zaaktypen, ook gepland</a> <a class="zs-knop licht" href="../naslag/zaaktypen.html#pip">Wat is zichtbaar op de PIP</a></p>`;
     }
 
-    const doe = { zaaktypen, begrippen, systemen, ketenafstemming }[pagina];
+    // ---------- Team Registratie: welke route volgt een stuk? ----------
+    function registratie() {
+        const zoek = $('tr-zoek'), uit = $('tr-uitkomst');
+        const route = z => z.status === 'live'
+            ? '<span class="zs-label live">Aangesloten</span><span class="tr-pijl">Dyanix → werkvoorraad Rx.Enterprise</span>'
+            : '<span class="zs-label niet">Niet aangesloten</span><span class="tr-pijl">Kofax → werkvoorraad Corsa</span>';
+        function toon() {
+            const q = norm(zoek.value.trim());
+            if (q.length < 2) { uit.innerHTML = ''; return; }
+            const termen = q.split(/\s+/);
+            const deel = ZAAKTYPEN.filter(z => termen.every(t => norm(z.naam + ' ' + z.domein + ' ' + (z.zoekwoorden || '')).includes(t)));
+            uit.innerHTML = deel.length
+                ? deel.map(z => `<div class="tr-treffer"><strong>${esc(z.naam)}</strong><div class="tr-regel">${route(z)}</div>${z.status !== 'live' && z.toelichting ? `<span class="klein">${esc(z.toelichting)}</span>` : ''}</div>`).join('')
+                : '<div class="tr-treffer"><strong>Niet gevonden in de lijst</strong><div class="tr-regel"><span class="zs-label niet">Niet aangesloten</span><span class="tr-pijl">Kofax → werkvoorraad Corsa</span></div><span class="klein">Staat een zaaktype niet in de lijst, dan is het niet aangesloten.</span></div>';
+        }
+        zoek.addEventListener('input', toon);
+    }
+
+    const doe = { zaaktypen, begrippen, systemen, ketenafstemming, registratie }[pagina];
     if (doe) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', doe); else doe(); }
 })();
