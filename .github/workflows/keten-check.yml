@@ -1,0 +1,45 @@
+name: Ketenkaart controle
+
+# Meet elk kwartier de openbare stations van de ketenkaart (keten.html)
+# en zet de uitkomst als status.json op de branch 'status'.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keten-check
+  cancel-in-progress: false
+
+jobs:
+  meten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Stations meten
+        run: node tools/keten-check.mjs --out "$RUNNER_TEMP/status.json"
+      - name: Op branch 'status' zetten (één commit, geen groeiende geschiedenis)
+        run: |
+          git config user.name "ketenkaart-controle"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin status 2>/dev/null; then
+            git checkout -q -B status FETCH_HEAD
+          else
+            git checkout -q --orphan status
+            git rm -rqf .
+          fi
+          cp "$RUNNER_TEMP/status.json" status.json
+          git add status.json
+          if git rev-parse -q --verify HEAD >/dev/null; then
+            git commit -q --amend -m "Ketenkaart: laatste meting"
+          else
+            git commit -q -m "Ketenkaart: laatste meting"
+          fi
+          git push -q --force-with-lease origin status

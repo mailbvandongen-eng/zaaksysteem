@@ -3,6 +3,18 @@
 
 const changelog = [
     {
+        datum: "2026-12-08",
+        wijzigingen: [
+            "Nieuwe pagina Keten: de hele keten als spoorbaan met vier lijnen (Sociaal domein, Burgerzaken, Papier en KCC)",
+            "Elk station heeft een lampje: groen werkt, oranje let op, rood storing, grijs niet gemeten",
+            "DigiD, eHerkenning, e-loket (SIMform), eDiensten, website en afspraken worden elk kwartier gecontroleerd, ook op certificaten die bijna verlopen",
+            "Na een storing wordt het spoor erachter gestremd getoond, zodat je ziet welke stations er last van hebben",
+            "Rijd mee: volg stap voor stap een aanvraag of een stuk papier door de keten (Dyanix-route, Kofax-route en balie)",
+            "Nieuwe stations op de kaart: DDS, Centric Cloud Adapter, Dyanix, Kofax en Corsa",
+            "Menu op de telefoon past nu op één regel en valt niet meer over de pagina"
+        ]
+    },
+    {
         datum: "2026-04-23",
         wijzigingen: [
             "Ketenafstemming verduidelijkt met werkafspraken voor poststromen bij Postregistratie",

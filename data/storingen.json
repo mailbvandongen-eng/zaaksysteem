@@ -1,0 +1,5 @@
+{
+  "toelichting": "Handmatige meldingen voor de ketenkaart. Zet een station op storing of letop met een korte melding. Leeg maken als het weer werkt. Niveaus: ok, letop, storing.",
+  "voorbeeld": { "zsdms": { "niveau": "storing", "melding": "Certificaat verlopen, leverancier is bezig", "sinds": "2026-12-08" } },
+  "stations": {}
+}

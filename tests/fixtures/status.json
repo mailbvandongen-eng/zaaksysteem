@@ -1,0 +1,54 @@
+{
+  "gecontroleerd": "__NU__",
+  "bron": "github-actions",
+  "stations": {
+    "eherkenning": {
+      "url": "https://www.eherkenning.nl/",
+      "http": 301,
+      "ms": 157,
+      "certTot": "2027-04-06T18:30:38.000Z",
+      "certDagen": 119,
+      "certUitgever": "CERTSIGN SA"
+    },
+    "simform": {
+      "url": "https://loket.gemeentewestland.nl/",
+      "http": 200,
+      "ms": 165,
+      "certTot": "2027-03-26T23:59:59.000Z",
+      "certDagen": 108,
+      "certUitgever": "DigiCert Inc"
+    },
+    "afspraak": {
+      "url": "https://afspraak.gemeentewestland.nl/",
+      "http": 200,
+      "ms": 197,
+      "certTot": "2026-12-20T23:59:59.000Z",
+      "certDagen": 12,
+      "certUitgever": "Sectigo Limited"
+    },
+    "website": {
+      "url": "https://www.gemeentewestland.nl/",
+      "http": 200,
+      "ms": 304,
+      "certTot": "2026-12-20T23:59:59.000Z",
+      "certDagen": 12,
+      "certUitgever": "Sectigo Limited"
+    },
+    "digid": {
+      "url": "https://www.digid.nl/",
+      "http": 200,
+      "ms": 255,
+      "certTot": "2027-04-06T18:32:28.000Z",
+      "certDagen": 119,
+      "certUitgever": "CERTSIGN SA"
+    },
+    "ediensten": {
+      "url": "https://edienstenburgerzaken.gemeentewestland.nl/Uittreksel/Login/",
+      "http": 200,
+      "ms": 280,
+      "certTot": "2027-06-13T23:59:59.000Z",
+      "certDagen": 187,
+      "certUitgever": "Sectigo Limited"
+    }
+  }
+}

@@ -1,0 +1,271 @@
+/* Ketenkaart (keten.html): de keten als spoorbaan met lampjes. Licht en donker. */
+
+.keten-pagina {
+    --kt-ok: #2E9E44;
+    --kt-letop: #F29D0C;
+    --kt-storing: #D93025;
+    --kt-onbekend: #A3A9B0;
+    --kt-kaart: #FFFFFF;
+    --kt-rand: #E3E7EA;
+    --kt-zacht: #F4F6F7;
+    --kt-tekst: #1F2A30;
+    --kt-tekst2: #5E6B73;
+    --kt-overstap-rand: #1F2A30;
+    --kt-actief: rgba(68, 119, 44, 0.10);
+    --kt-schaduw: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+}
+
+@media (prefers-color-scheme: dark) {
+    .keten-pagina {
+        --primary: #8CCB5E;
+        --primary-light: #8CCB5E;
+        --text: #E6ECEF;
+        --text-light: #A9B5BC;
+        --white: #12181B;
+        --gray: #2A3439;
+        --gray-light: #1A2226;
+        --shadow: rgba(0,0,0,.5);
+        --kt-kaart: #1A2226;
+        --kt-rand: #2A3439;
+        --kt-zacht: #212B30;
+        --kt-tekst: #E6ECEF;
+        --kt-tekst2: #A2AFB6;
+        --kt-overstap-rand: #E6ECEF;
+        --kt-onbekend: #6E7880;
+        --kt-actief: rgba(140, 203, 94, 0.14);
+        --kt-schaduw: 0 1px 2px rgba(0,0,0,.4);
+    }
+    .keten-pagina::before { background: var(--white); }
+    .keten-pagina .logo { background: #fff; border-radius: 6px; padding: 4px 8px; }
+    .keten-pagina footer { background: var(--white); color: var(--text-light); }
+}
+
+.keten-pagina main { max-width: 1400px; }
+
+/* ---------- Kop met samenvatting ---------- */
+.kt-kop h2 { margin-bottom: .75rem; }
+
+.kt-status {
+    background: var(--kt-kaart);
+    border: 1px solid var(--kt-rand);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: var(--kt-schaduw);
+    color: var(--kt-tekst);
+}
+.kt-status-regel { display: flex; align-items: center; gap: .7rem; font-size: 1.1rem; }
+.kt-sein {
+    width: 22px; height: 22px; border-radius: 50%; flex: none;
+    background: var(--kt-onbekend);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kt-onbekend) 25%, transparent);
+}
+.kt-sein.ok { background: var(--kt-ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kt-ok) 25%, transparent), 0 0 14px var(--kt-ok); }
+.kt-sein.letop { background: var(--kt-letop); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kt-letop) 25%, transparent), 0 0 14px var(--kt-letop); }
+.kt-sein.storing { background: var(--kt-storing); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kt-storing) 25%, transparent), 0 0 14px var(--kt-storing); animation: kt-knipper 1.6s ease-in-out infinite; }
+
+.kt-tellers { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .5rem; font-size: .9rem; color: var(--kt-tekst2); }
+.kt-tellers span { display: inline-flex; align-items: center; gap: .4rem; }
+
+.kt-problemen { display: flex; flex-direction: column; gap: .4rem; margin-top: .6rem; }
+.kt-probleem {
+    display: flex; align-items: center; gap: .6rem; width: 100%;
+    min-height: 44px; padding: .45rem .75rem;
+    border: 1px solid var(--kt-rand); border-radius: 10px;
+    background: var(--kt-zacht); color: var(--kt-tekst);
+    font: inherit; font-size: .92rem; text-align: left; cursor: pointer;
+}
+.kt-probleem:hover { border-color: var(--primary-light); }
+.kt-probleem .kt-lamp { align-self: flex-start; margin-top: .35rem; }
+.kt-probleem .regels { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.kt-probleem span.tekst { color: var(--kt-tekst2); font-size: .86rem; }
+.kt-tijd { margin-top: .6rem; font-size: .8rem; color: var(--kt-tekst2); }
+
+.kt-legenda {
+    list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem;
+    margin: .9rem 0 0; padding: 0; font-size: .82rem; color: var(--kt-tekst2);
+}
+.kt-legenda li { display: inline-flex; align-items: center; gap: .4rem; }
+
+.kt-lamp { width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: var(--kt-onbekend); flex: none; }
+.kt-lamp.ok { background: var(--kt-ok); }
+.kt-lamp.letop { background: var(--kt-letop); }
+.kt-lamp.storing { background: var(--kt-storing); }
+.kt-overstap { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--kt-overstap-rand); background: var(--kt-kaart); display: inline-block; }
+.kt-koppeling { width: 11px; height: 11px; transform: rotate(45deg); border: 3px solid var(--kt-tekst2); background: var(--kt-kaart); display: inline-block; border-radius: 2px; }
+.kt-gestremd { width: 26px; height: 0; border-top: 5px dotted var(--kt-tekst2); display: inline-block; opacity: .8; }
+
+/* ---------- Tabs (alleen smalle schermen) ---------- */
+.kt-tabs {
+    display: flex; gap: .4rem; margin: 1.25rem 0 .75rem;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.kt-tabs::-webkit-scrollbar { display: none; }
+.kt-tab {
+    flex: none; display: inline-flex; align-items: center; gap: .5rem;
+    min-height: 44px; padding: 0 1rem;
+    border: 1px solid var(--kt-rand); border-radius: 999px;
+    background: var(--kt-kaart); color: var(--kt-tekst);
+    font: inherit; font-size: .92rem; cursor: pointer;
+}
+.kt-tab[aria-selected="true"] { border-color: var(--lijn); box-shadow: inset 0 0 0 1px var(--lijn); font-weight: 600; }
+.kt-tab .streep { width: 18px; height: 6px; border-radius: 3px; background: var(--lijn); }
+.kt-tab .stip { width: 9px; height: 9px; border-radius: 50%; }
+.kt-tab .stip.letop { background: var(--kt-letop); }
+.kt-tab .stip.storing { background: var(--kt-storing); }
+
+/* ---------- Lijnen ---------- */
+.kt-lijnen { display: grid; gap: 1rem; }
+.kt-lijn {
+    background: var(--kt-kaart);
+    border: 1px solid var(--kt-rand);
+    border-top: 6px solid var(--lijn);
+    border-radius: 14px;
+    box-shadow: var(--kt-schaduw);
+    padding: .9rem .6rem 1rem;
+    color: var(--kt-tekst);
+    min-width: 0;
+}
+.kt-lijn[hidden] { display: none; }
+.kt-lijn-kop { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 0 .4rem .5rem; }
+.kt-lijn-kop h3 { font-size: 1.05rem; margin: 0; color: var(--kt-tekst); }
+
+.kt-ritten { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 .4rem .6rem; }
+.kt-rit-knop {
+    display: inline-flex; align-items: center; gap: .45rem;
+    min-height: 44px; padding: 0 .9rem;
+    border-radius: 999px; border: 1px solid var(--lijn);
+    background: transparent; color: var(--kt-tekst);
+    font: inherit; font-size: .88rem; cursor: pointer;
+}
+.kt-rit-knop svg { width: 16px; height: 16px; fill: var(--lijn); stroke: none; }
+.kt-rit-knop.actief { background: var(--lijn); color: #fff; }
+.kt-rit-knop.actief svg { fill: #fff; }
+
+.kt-baan { position: relative; }
+.kt-baan svg.kt-sporen { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.kt-spoor { fill: none; stroke: var(--lijn); stroke-width: 6; stroke-linecap: round; }
+.kt-spoor.gestremd { stroke-dasharray: 1 9; stroke-width: 6; opacity: .55; }
+.kt-spoor.gereden { stroke-width: 9; }
+
+.kt-halo { opacity: .22; }
+.kt-halo.storing { animation: kt-halo 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.kt-stip-rand { fill: var(--kt-kaart); stroke: var(--lijn); stroke-width: 4; }
+.kt-stip-rand.overstap { stroke: var(--kt-overstap-rand); stroke-width: 3.5; }
+.kt-stip-kanaal { fill: var(--lijn); }
+
+.kt-rij {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    width: 100%; height: 72px; padding: 0 .5rem 0 var(--inspring);
+    border: 0; border-radius: 10px; background: transparent;
+    color: var(--kt-tekst); font: inherit; text-align: left; cursor: pointer;
+}
+.kt-rij:hover { background: var(--kt-zacht); }
+.kt-rij:focus-visible { outline: 2px solid var(--lijn); outline-offset: -2px; }
+.kt-rij.actief { background: var(--kt-actief); }
+.kt-rij.gedimd { opacity: .38; }
+.kt-rij .naam { font-weight: 600; font-size: .98rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kt-rij .sub { font-size: .8rem; color: var(--kt-tekst2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kt-rij .melding { font-size: .8rem; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kt-rij .melding.letop { color: #B36B00; }
+.kt-rij .melding.storing { color: var(--kt-storing); }
+.kt-rij .melding.hinder { color: var(--kt-tekst2); font-weight: 500; }
+@media (prefers-color-scheme: dark) {
+    .kt-rij .melding.letop { color: #FFB84D; }
+    .kt-rij .melding.storing { color: #FF7A70; }
+}
+
+/* Het treintje / papiertje dat meerijdt */
+.kt-token {
+    position: absolute; left: 0; top: 0; z-index: 2;
+    width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border-radius: 50%; background: var(--lijn); color: #fff;
+    display: grid; place-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 3px var(--kt-kaart);
+    transition: transform .55s cubic-bezier(.4,.1,.2,1);
+    pointer-events: none;
+}
+.kt-token svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.kt-uitleg {
+    margin: .6rem .4rem 0; padding: .8rem .9rem;
+    border-radius: 12px; background: var(--kt-zacht); border-left: 4px solid var(--lijn);
+}
+.kt-uitleg[hidden] { display: none; }
+.kt-uitleg .stap { font-size: .78rem; color: var(--kt-tekst2); }
+.kt-uitleg p { margin: .15rem 0 .6rem; font-size: .95rem; line-height: 1.45; }
+.kt-uitleg .knoppen { display: flex; gap: .5rem; }
+.kt-uitleg button {
+    min-height: 44px; min-width: 44px; padding: 0 .9rem;
+    border-radius: 10px; border: 1px solid var(--kt-rand);
+    background: var(--kt-kaart); color: var(--kt-tekst); font: inherit; font-size: .9rem; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+}
+.kt-uitleg button.volgende { background: var(--lijn); border-color: var(--lijn); color: #fff; margin-left: auto; }
+.kt-uitleg button:disabled { opacity: .4; cursor: default; }
+.kt-uitleg button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Detailpaneel ---------- */
+.kt-achtergrond { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 1100; }
+.kt-paneel {
+    position: fixed; z-index: 1101; left: 0; right: 0; bottom: 0;
+    max-height: 82vh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--kt-kaart); color: var(--kt-tekst);
+    border-radius: 18px 18px 0 0; box-shadow: 0 -6px 30px rgba(0,0,0,.25);
+    padding: 1.1rem 1.1rem calc(1.25rem + env(safe-area-inset-bottom));
+    animation: kt-omhoog .22s ease-out;
+}
+.kt-paneel[hidden], .kt-achtergrond[hidden] { display: none; }
+.kt-sluit {
+    position: absolute; top: .5rem; right: .5rem; width: 44px; height: 44px;
+    border: 0; border-radius: 50%; background: var(--kt-zacht); color: var(--kt-tekst); cursor: pointer;
+    display: grid; place-items: center;
+}
+.kt-sluit svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.kt-paneel h3 { font-size: 1.25rem; margin: 0 3rem .1rem 0; color: var(--kt-tekst); }
+.kt-paneel .lev { color: var(--kt-tekst2); font-size: .9rem; }
+.kt-paneel .tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0; }
+.kt-paneel .tag { font-size: .75rem; padding: .15rem .55rem; border-radius: 999px; background: var(--kt-zacht); color: var(--kt-tekst2); }
+.kt-paneel .tag.lijn { background: var(--lijn); color: #fff; }
+.kt-paneel .tag.bevestigen { background: color-mix(in srgb, var(--kt-letop) 22%, transparent); color: var(--kt-tekst); }
+.kt-paneel .lampblok {
+    display: flex; gap: .75rem; align-items: flex-start;
+    margin: .8rem 0; padding: .8rem; border-radius: 12px; background: var(--kt-zacht);
+}
+.kt-paneel .lampblok .kt-sein { margin-top: 2px; }
+.kt-paneel .lampblok strong { display: block; }
+.kt-paneel .lampblok small { color: var(--kt-tekst2); }
+.kt-paneel p.wat { line-height: 1.5; margin: .4rem 0 .6rem; }
+.kt-paneel dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem; font-size: .88rem; margin: .4rem 0 0; }
+.kt-paneel dt { color: var(--kt-tekst2); }
+.kt-paneel dd { margin: 0; word-break: break-word; }
+
+@keyframes kt-knipper { 50% { opacity: .45; } }
+@keyframes kt-halo { 50% { opacity: .05; transform: scale(1.35); } }
+@keyframes kt-omhoog { from { transform: translateY(30px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .kt-sein.storing, .kt-halo.storing, .kt-paneel { animation: none; }
+    .kt-token { transition: none; }
+}
+
+/* Breed scherm: alle lijnen naast elkaar, paneel rechts */
+@media (min-width: 1000px) {
+    .kt-tabs { display: none; }
+    .kt-lijnen { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+    .kt-lijn[hidden] { display: block; }
+    .kt-paneel {
+        left: auto; top: 0; bottom: 0; width: 400px; max-height: none;
+        border-radius: 0; box-shadow: -6px 0 30px rgba(0,0,0,.2);
+        padding-top: 1.4rem; animation: none;
+    }
+}
+@media (min-width: 1000px) and (max-width: 1599px) {
+    .kt-lijnen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Lampkleuren in de spoorkaart (SVG) */
+.lamp-ok { fill: var(--kt-ok); }
+.lamp-letop { fill: var(--kt-letop); }
+.lamp-storing { fill: var(--kt-storing); }
+.lamp-onbekend { fill: var(--kt-onbekend); }
+.kt-token[hidden] { display: none; }
