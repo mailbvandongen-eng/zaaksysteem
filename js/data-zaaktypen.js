@@ -32,10 +32,10 @@ const ZAAKTYPEN = [
     { naam: 'WMO melding', domein: 'Sociaal domein', status: 'gepland', systeem: 'suite4sd', toelichting: 'Zorg: gestart, volgt na GPK.' },
     { naam: 'WMO aanvragen', domein: 'Sociaal domein', status: 'gepland', systeem: 'suite4sd', toelichting: 'Zorg: gestart, volgt na GPK.' },
     { naam: 'Inkomen', domein: 'Sociaal domein', status: 'gepland', systeem: 'suite4sd', toelichting: 'Gelijktijdig met Zorg vanwege Participatiewet in Balans.' },
-    { naam: 'Schuldhulpverlening', domein: 'Sociaal domein', status: 'gepland', systeem: 'stratech', toelichting: 'Gestart: afspraken met de leverancier over de koppeling. Moet klaar zijn vóór de overgang naar de cloud.' },
+    { naam: 'Schuldhulpverlening', domein: 'Sociaal domein', status: 'gepland', systeem: 'stratech', toelichting: 'Wordt in de toekomst aangesloten.' },
     { naam: 'Inburgering', domein: 'Sociaal domein', status: 'gepland', toelichting: 'Volgende fase.' },
-    { naam: 'Jeugd (JVS)', domein: 'Sociaal domein', status: 'gepland', systeem: 'jvs', toelichting: 'Volgende fase.' },
-    { naam: 'Begraven', domein: 'Overig', status: 'gepland', systeem: 'begraven', toelichting: 'Volgende fase.' }
+    { naam: 'Jeugd (JVS)', domein: 'Sociaal domein', status: 'niet', systeem: 'jvs', toelichting: 'Nog onzeker: besluit volgt.' },
+    { naam: 'Begraven', domein: 'Overig', status: 'niet', systeem: 'begraven', toelichting: 'Nog onzeker: besluit volgt.' }
 ];
 
 // Enable-U: per zaaktype welke documenttypen op de PIP zichtbaar zijn (niks ingericht = niks zichtbaar).

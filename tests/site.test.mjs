@@ -17,7 +17,7 @@ test('systemen: unieke id, bekende categorie en status', () => {
     assert.equal(new Set(ids).size, ids.length);
     for (const s of SYSTEMEN) {
         assert.ok(SYSTEEM_CATEGORIEEN.includes(s.categorie), s.naam);
-        assert.ok(['live', 'binnenkort', 'gepland', 'standaard'].includes(s.status), s.naam);
+        assert.ok(['live', 'binnenkort', 'gepland', 'onzeker', 'standaard'].includes(s.status), s.naam);
         assert.ok(s.wat && s.wat.length > 10, s.naam);
     }
 });

@@ -4,6 +4,11 @@
 
 const changelog = [
     {
+        versie: "4.0.4",
+        datum: "2026-12-09",
+        wijzigingen: ["Stratech wordt in de toekomst aangesloten. Voor JVS en Begraven is dat nog onzeker"]
+    },
+    {
         versie: "4.0.3",
         datum: "2026-12-09",
         wijzigingen: ["Het stappenplan is een voorbeeld, geen vaste werkwijze. Waar het om gaat: vergeet niemand in de keten"]

@@ -1,6 +1,6 @@
 // Naslag: alle systemen in de keten. Eén bron voor de pagina Systemen, de zoekfunctie en de koppeling met de spoorbaan.
 // id = zelfde id als het station op de spoorbaan (js/keten-data.js), als het daar op staat.
-// status: live | binnenkort | gepland | standaard
+// status: live | binnenkort | gepland | onzeker | standaard
 
 const SYSTEEM_CATEGORIEEN = ['Centrale systemen', 'Basisgegevens en inloggen', 'Afhandelsystemen', 'Intake en formulieren', 'Koppelingen', 'Scanners', 'Overige systemen', 'Rapportage'];
 
@@ -28,15 +28,14 @@ const SYSTEMEN = [
       wat: "Het afhandelsysteem voor het sociaal domein.",
       punten: ["WMO aanvragen","Gehandicaptenparkeerkaart (GPK) - Live!","Jeugdzorg","Inburgering"],
       koppeling: "Via ZS-DMS naar Rx.Enterprise." },
-    { id: "stratech", naam: "Stratech", leverancier: "Stratech", categorie: "Afhandelsystemen", status: "live", label: "Live, gaat naar de cloud",
-      wat: "Het afhandelsysteem voor schuldhulpverlening.",
-      punten: ["SHV processen","Gaat over half jaar naar de cloud","Nieuwe processen worden zaakgericht ingericht"],
-      koppeling: "Wordt gekoppeld via ZS-DMS naar Rx.Enterprise." },
-    { id: "jvs", naam: "JVS (Jeugdvolgsysteem)", leverancier: "", categorie: "Afhandelsystemen", status: "gepland", label: "Toekomstig",
-      wat: "Afhandelsysteem voor jeugdzorg. Aansluiting gepland voor later dit jaar of volgend jaar.",
+    { id: "stratech", naam: "Stratech", leverancier: "Stratech", categorie: "Afhandelsystemen", status: "gepland", label: "Wordt aangesloten",
+      wat: "Afhandelsysteem voor schuldhulpverlening. Loopt nog; wordt in de toekomst aangesloten op het zaaksysteem.",
       punten: [] },
-    { id: "begraven", naam: "Centric Begraven", leverancier: "Centric", categorie: "Afhandelsystemen", status: "gepland", label: "Toekomstig",
-      wat: "Afhandelsysteem voor begraven. Aansluiting gepland voor later dit jaar of volgend jaar.",
+    { id: "jvs", naam: "JVS (Jeugdvolgsysteem)", leverancier: "", categorie: "Afhandelsystemen", status: "onzeker", label: "Onzeker",
+      wat: "Afhandelsysteem voor jeugdzorg. Of en wanneer het wordt aangesloten, moet nog worden besloten.",
+      punten: [] },
+    { id: "begraven", naam: "Centric Begraven", leverancier: "Centric", categorie: "Afhandelsystemen", status: "onzeker", label: "Onzeker",
+      wat: "Afhandelsysteem voor begraven. Of en wanneer het wordt aangesloten, moet nog worden besloten.",
       punten: [] },
     { id: "simform", naam: "SIMform", leverancier: "SIMgroep", categorie: "Intake en formulieren", status: "live", label: "Live",
       wat: "De formulierengenerator voor zaakgerichte formulieren.",

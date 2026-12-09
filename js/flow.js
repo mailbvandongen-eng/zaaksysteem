@@ -1,7 +1,6 @@
 // Zaaksysteem Flow Visualisatie - Interactiviteit
 document.addEventListener('DOMContentLoaded', function() {
     initNavigation();
-    initFlowDiagram();
     initPerspectiveSwitcher();
     initVinkjes();
     initToggles();
@@ -21,138 +20,6 @@ function initNavigation() {
 }
 
 // Flow diagram interactivity
-function initFlowDiagram() {
-    const nodes = document.querySelectorAll('.flow-diagram .node');
-
-    nodes.forEach(node => {
-        node.addEventListener('click', function() {
-            const systemId = this.dataset.system;
-            showSystemDetail(systemId);
-
-            // Highlight selected node
-            nodes.forEach(n => n.classList.remove('highlight'));
-            this.classList.add('highlight');
-        });
-    });
-}
-
-// System detail panel
-function showSystemDetail(systemId) {
-    const detailPanel = document.getElementById('system-detail');
-    if (!detailPanel) return;
-
-    const systems = {
-        'rx-enterprise': {
-            title: 'Rx.Enterprise',
-            description: 'Het centrale zaaksysteem van Roxit. Hier worden alle zaken aangemaakt, beheerd en gearchiveerd.',
-            details: [
-                'Zaakregistratie en -beheer',
-                'Documentenmagazijn (vervangt Corsa)',
-                'Werkvoorraad voor behandelaars',
-                'Koppeling met afhandelsystemen via ZS-DMS'
-            ]
-        },
-        'rx-front': {
-            title: 'Rx.Front (KCC)',
-            description: 'Het KCC systeem voor klantcontact. Medewerkers zien hier het integrale klantbeeld.',
-            details: [
-                'Zoeken op postcode + huisnummer',
-                'Alle lopende en gesloten zaken zichtbaar',
-                'Status en behandelaar direct inzichtelijk',
-                'Terugbelverzoeken kunnen worden ingepland'
-            ]
-        },
-        'enable-u': {
-            title: 'Enable-U (API Gateway)',
-            description: 'De integratielaag tussen Rx.Enterprise en de afhandelsystemen.',
-            details: [
-                'Filter per zaaktype (niks ingericht = niks zichtbaar)',
-                'Filter per documenttype',
-                'Bepaalt wat zichtbaar is op de PIP',
-                'Toekomst: geneste configuratie per zaaktype'
-            ]
-        },
-        'pip': {
-            title: 'PIP (Persoonlijke Internet Pagina)',
-            description: 'De portal waar inwoners hun aanvragen kunnen volgen.',
-            details: [
-                'Inloggen met DigiD (inwoners) of eHerkenning (bedrijven)',
-                'Status van aanvragen volgen',
-                'Documenten downloaden en uploaden',
-                'Notificaties ontvangen bij statuswijzigingen'
-            ]
-        },
-        'simform': {
-            title: 'SIMform',
-            description: 'De formulierengenerator voor zaakgerichte formulieren.',
-            details: [
-                'Maakt digitale aanvraagformulieren',
-                'Koppeling met DigiD/eHerkenning',
-                'Levert direct aan Rx.Enterprise',
-                'Vervangt e-mailformulieren'
-            ]
-        },
-        'centric-bz': {
-            title: 'Centric Burgerzaken',
-            description: 'Het afhandelsysteem voor burgerzaken producten.',
-            details: [
-                'Paspoorten en ID-kaarten',
-                'Rijbewijzen',
-                'Uittreksels burgerlijke stand',
-                'Gekoppeld via Centric Cloud Adapter'
-            ]
-        },
-        's4sd': {
-            title: 'Suite4Sociaal Domein',
-            description: 'Het afhandelsysteem voor het sociaal domein.',
-            details: [
-                'WMO aanvragen',
-                'Gehandicaptenparkeerkaart (GPK) - Live!',
-                'Jeugdzorg',
-                'Gekoppeld via ZS-DMS'
-            ]
-        },
-        'stratech': {
-            title: 'Stratech',
-            description: 'Het afhandelsysteem voor schuldhulpverlening.',
-            details: [
-                'SHV processen',
-                'Gaat naar de cloud (over half jaar)',
-                'Nieuwe processen worden zaakgericht ingericht'
-            ]
-        },
-        'corsa': {
-            title: 'Corsa (Legacy)',
-            description: 'Het oude DMS dat wordt uitgefaseerd.',
-            details: [
-                'Wordt vervangen door Rx.Enterprise',
-                'Per zaaktype dat overgaat niet meer nodig',
-                'Kofax scanner wordt ook uitgefaseerd'
-            ],
-            warning: true
-        }
-    };
-
-    const system = systems[systemId];
-    if (!system) return;
-
-    let html = `
-        <h4>${system.title}</h4>
-        <p>${system.description}</p>
-        <ul>
-            ${system.details.map(d => `<li>${d}</li>`).join('')}
-        </ul>
-    `;
-
-    if (system.warning) {
-        html = `<div class="info-box warning">${html}</div>`;
-    }
-
-    detailPanel.innerHTML = html;
-    detailPanel.classList.add('visible');
-}
-
-// Perspective switcher
 function initPerspectiveSwitcher() {
     const cards = document.querySelectorAll('.perspective-card');
     const flowLayers = document.querySelectorAll('.flow-layer');
@@ -329,6 +196,5 @@ function startZaakAnimation(flowType = 'simform') {
 }
 
 // Export for use in HTML
-window.showSystemDetail = showSystemDetail;
 window.highlightPerspective = highlightPerspective;
 window.startZaakAnimation = startZaakAnimation;
