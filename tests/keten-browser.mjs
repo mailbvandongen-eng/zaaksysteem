@@ -66,7 +66,7 @@ try {
         await page.waitForSelector('#lijn-aanvragen .kt-rij');
         assert.match(await page.textContent('main h2'), /Ketens/);
         assert.equal(await page.getAttribute('#tab-aanvragen', 'aria-selected'), 'true');
-        assert.deepEqual(await page.$$eval('.kt-tab', t => t.map(x => x.textContent.trim())), ['Aanvullen', 'Vragen', 'Aanvragen', 'Inzien of toevoegen', 'Antwoord', 'BRP-gegevens']);
+        assert.deepEqual(await page.$$eval('.kt-tab', t => t.map(x => x.textContent.trim())), ['Stukken nasturen', 'Vragen', 'Aanvragen', 'Inzien', 'Antwoord', 'BRP-gegevens']);
         assert.equal(await page.locator('.kt-status, .kt-rit-knop, #rit, .lamp-ok, .kt-uitleg').count(), 0, 'geen lampjes, ritten of uitleg');
         await geenOverloop(page);
         await page.screenshot({ path: `${uit}/iphone-${schema}-kaart.png`, fullPage: true });
@@ -94,7 +94,7 @@ try {
         await page.waitForSelector('#lijn-aanvullen .kt-rij');
         await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');
         const w = await page.textContent('#kt-paneel');
-        assert.match(w, /9 producten/); assert.match(w, /balieprocessen/); assert.match(w, /Dyanix/);
+        assert.match(w, /9 producten/); assert.match(w, /balieprocessen/); assert.match(w, /zaaksysteem@/);
         await page.keyboard.press('Escape');
         await page.reload();
         await page.waitForSelector('.kt-tab');
@@ -215,7 +215,7 @@ try {
 
         await page.goto(basis + 'rol/registratie.html');
         await page.fill('#tr-zoek', 'starters');
-        assert.match(await page.textContent('#tr-uitkomst'), /Starterslening.*Aangesloten.*Dyanix/s);
+        assert.match(await page.textContent('#tr-uitkomst'), /Starterslening.*Aangesloten.*zaaksysteem@/s);
         await page.fill('#tr-zoek', 'wmo');
         assert.match(await page.textContent('#tr-uitkomst'), /WMO melding.*Niet aangesloten.*Kofax/s);
         await page.fill('#tr-zoek', 'hondenbelasting');
@@ -224,7 +224,7 @@ try {
         assert.match(await page.textContent('#tr-uitkomst'), /Doorgeven verhuizing.*Aangesloten.*Balieprocessen.*Niet aangesloten.*Centric Burgerzaken/s);
         assert.ok(!/Balieprocessen[^]*Kofax/.test(await page.textContent('#tr-uitkomst')), 'geen onbevestigde route bij balieprocessen');
         await page.screenshot({ path: `${uit}/iphone-registratie.png`, fullPage: true });
-        ok('Team Registratie: zoekhulp geeft Dyanix of Kofax, ook voor onbekend onderwerp');
+        ok('Team Registratie: zoekhulp geeft mail naar zaaksysteem@ of Kofax, ook voor onbekend onderwerp');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -241,7 +241,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 4\.0\.4/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 4\.1\.0/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');

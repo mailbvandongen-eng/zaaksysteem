@@ -334,3 +334,4 @@
 .kt-test-rij svg.aan { stroke: var(--kt-storing); }
 .kt-test-rij svg.uit { stroke: var(--kt-ok); }
 
+.kt-noot { margin: -.2rem .4rem .5rem; font-size: .82rem; color: var(--kt-tekst2); }

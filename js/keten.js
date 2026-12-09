@@ -81,6 +81,7 @@
         sectie.style.setProperty('--lijn', lijn.kleur);
         sectie.innerHTML = `
             <div class="kt-lijn-kop"><h3>${esc(lijn.vraag || lijn.naam)}</h3></div>
+            ${lijn.noot ? `<p class="kt-noot">${esc(lijn.noot)}</p>` : ''}
             <div class="kt-baan" style="--inspring:${inspring}px"></div>`;
         const baan = sectie.querySelector('.kt-baan');
 

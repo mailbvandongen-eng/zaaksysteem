@@ -11,8 +11,8 @@ const KOPPELINGEN = [
     { van: 'rxe', naar: 'rxfront', via: 'Zelfde database' },
     { van: 'brp', naar: 'dds', via: 'Dagelijkse update' },
     { van: 'dds', naar: 'centricbz', via: 'DDS-koppeling' },
-    { van: 'dyanix', naar: 'rxe', via: 'Scan naar werkvoorraad' },
+    { van: 'mailbox', naar: 'rxe', via: 'E-mail, met de hand' },
     { van: 'kofax', naar: 'corsa', via: 'Scan naar werkvoorraad' },
-    { van: 'rxe', naar: 'mail', via: 'Notificatie' }
+    { van: 'rxe', naar: 'mail', via: 'E-mail, met de hand' }
 ];
 if (typeof module !== 'undefined') module.exports = { KOPPELINGEN };

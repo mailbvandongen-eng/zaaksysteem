@@ -12,10 +12,7 @@ test('elke knoop, verbinding en rit verwijst naar een bestaand station op die li
         assert.equal(op.size, lijn.knopen.length, `${lijn.id}: station dubbel op lijn`);
         for (const k of lijn.knopen) assert.ok(S[k.s], `${lijn.id}: onbekend station ${k.s}`);
         for (const [a, b] of lijn.verbindingen) assert.ok(op.has(a) && op.has(b), `${lijn.id}: verbinding ${a}-${b}`);
-        for (const rit of lijn.ritten) for (const [s, tekst] of rit.stops) {
-            assert.ok(op.has(s), `${lijn.id}/${rit.naam}: stop ${s} niet op lijn`);
-            assert.ok(tekst && tekst.length > 5);
-        }
+        for (const s of lijn.strook || []) assert.ok(op.has(s), `${lijn.id}: strook-station ${s} niet op lijn`);
     }
 });
 
@@ -23,17 +20,6 @@ test('geen twee knopen op dezelfde rij (anders overlappen de namen)', () => {
     for (const lijn of L) {
         const rijen = lijn.knopen.map(k => k.r);
         assert.equal(new Set(rijen).size, rijen.length, lijn.id);
-    }
-});
-
-test('ritten volgen het spoor: elke stap is een verbinding of een pad over de lijn', () => {
-    for (const lijn of L) {
-        const volg = {};
-        for (const [a, b] of lijn.verbindingen) (volg[a] = volg[a] || []).push(b);
-        const bereik = (van, naar) => { const z = [van], gezien = new Set(); while (z.length) { const x = z.pop(); if (x === naar) return true; for (const n of volg[x] || []) if (!gezien.has(n)) { gezien.add(n); z.push(n); } } return false; };
-        // Elke stop ligt na een eerdere stop van dezelfde rit (bij een splitsing mag de rit terug naar de wissel).
-        for (const rit of lijn.ritten) for (let i = 1; i < rit.stops.length; i++)
-            assert.ok(rit.stops.slice(0, i).some(([v]) => bereik(v, rit.stops[i][0])), `${lijn.id}/${rit.naam}: ${rit.stops[i][0]}`);
     }
 });
 
@@ -49,24 +35,26 @@ test('automatisch gecontroleerde stations hebben een https-adres; andere niet', 
 
 test('alle stations die Bob noemde staan erin, en wat buiten beschouwing blijft niet', () => {
     const namen = Object.values(S).map(s => s.naam + ' ' + (s.leverancier || '')).join(' | ');
-    for (const n of ['DigiD', 'Logius', 'BRP', 'GBA-V', 'DDS', 'Centric eDiensten', 'SIMform', 'Centrale PIP', 'Rx.Enterprise', 'Rx.Front', 'Suite4SD', 'Centric Burgerzaken', 'Dyanix', 'Kofax', 'Corsa', 'Team Registratie', 'Notificatie per e-mail'])
+    for (const n of ['DigiD', 'Logius', 'BRP', 'GBA-V', 'DDS', 'Centric eDiensten', 'SIMform', 'Centrale PIP', 'Rx.Enterprise', 'Rx.Front', 'Suite4SD', 'Centric Burgerzaken', 'Kofax', 'Corsa', 'Team Registratie', 'Mailbox zaaksysteem@'])
         assert.ok(namen.includes(n), n);
     for (const n of ['Key2', 'Mission', 'Stratech', 'JVS', 'DiVault', 'Belasting'])
         assert.ok(!namen.includes(n), n + ' hoort er niet in');
 });
 
 test('de vier vragen zijn de eerste vier lijnen; DDS voedt precies vier systemen', () => {
-    assert.deepEqual(L.slice(0, 4).map(l => l.vraag), ['Ik wil iets aanvullen', 'Ik wil iets vragen', 'Ik wil iets aanvragen', 'Ik wil iets inzien of toevoegen']);
+    assert.deepEqual(L.slice(0, 4).map(l => l.vraag), ['Ik stuur een stuk na', 'Ik wil iets vragen', 'Ik wil iets aanvragen', 'Ik wil zien hoe het staat']);
     const brp = L.find(l => l.id === 'brpstroom');
     assert.deepEqual(brp.verbindingen.filter(([a]) => a === 'dds').map(([, b]) => b).sort(), ['centricbz', 'rxe', 'simform', 'suite4sd']);
 });
 
-test('wissel aangesloten: Dyanix → Rx.E, Kofax → Corsa, mail of brief', () => {
+test('aanvullen en antwoord volgen de werkelijkheid (Lisha 9-12)', () => {
     const aanv = L.find(l => l.id === 'aanvullen').verbindingen.map(v => v.join('>'));
-    for (const v of ['aangesloten>dyanix', 'dyanix>rxe', 'aangesloten>kofax', 'kofax>corsa']) assert.ok(aanv.includes(v), v);
+    for (const v of ['aangesloten>mailbox', 'mailbox>rxe', 'aangesloten>kofax', 'kofax>corsa']) assert.ok(aanv.includes(v), v);
+    assert.ok(!aanv.some(v => v.includes('pip')), 'uploaden via de PIP staat niet aan');
     const antw = L.find(l => l.id === 'antwoord').verbindingen.map(v => v.join('>'));
-    for (const v of ['aangesloten>rxe', 'rxe>mail', 'aangesloten>brief']) assert.ok(antw.includes(v), v);
-    assert.match(S.aangesloten.wissel.map(w => w.join(' ')).join(' '), /9 producten.*balieprocessen/);
+    for (const v of ['behandelaar>brief', 'behandelaar>rxe', 'rxe>mail']) assert.ok(antw.includes(v), v);
+    assert.doesNotMatch(JSON.stringify(S), /[Nn]otificatie/, 'geen automatische notificaties beloven');
+    assert.match(S.aangesloten.wissel.map(w => w.join(' ')).join(' '), /zaaksysteem@.*9 producten.*balieprocessen/s);
 });
 
 test('beoordeelMeting: kleuren', () => {

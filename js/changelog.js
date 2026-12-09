@@ -4,6 +4,16 @@
 
 const changelog = [
     {
+        versie: "4.1.0",
+        datum: "2026-12-09",
+        wijzigingen: [
+            "Ketens en pagina's kloppen nu met de praktijk (opmerkingen Functioneel Beheer):",
+            "Nagestuurde stukken voor aangesloten zaaktypen gaan met de hand per mail naar zaaksysteem@; er zijn nog geen vaste afspraken over het doorzetten",
+            "Uploaden via de PIP staat niet aan; de inwoner ziet de status en soms documenten (sociaal domein: na afsluiten)",
+            "Geen automatische notificaties: het blijft meestal een brief"
+        ]
+    },
+    {
         versie: "4.0.4",
         datum: "2026-12-09",
         wijzigingen: ["Stratech wordt in de toekomst aangesloten. Voor JVS en Begraven is dat nog onzeker"]
