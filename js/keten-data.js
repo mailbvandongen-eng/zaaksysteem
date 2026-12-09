@@ -161,35 +161,33 @@ const KETEN_LIJNEN = [
         id: 'aanvragen', naam: 'Aanvragen', vraag: 'Ik wil iets aanvragen', kleur: '#1565C0',
         knopen: [
             { s: 'website', r: 0, t: 0 },
-            { s: 'digid', r: 1, t: 0, sub: 'inloggen' },
-            { s: 'brp', r: 2, t: 0, sub: 'persoonsgegevens ophalen' },
-            { s: 'gbav', r: 3, t: 2, sub: 'als de BRP geen antwoord geeft' },
-            { s: 'simform', r: 4, t: 0 },
-            { s: 'ediensten', r: 5, t: 1 },
-            { s: 'centricbz', r: 6, t: 1 },
-            { s: 'aangesloten', r: 7, t: 1, sub: KETEN_AANGESLOTEN_BZ + ' producten ja · balieprocessen nee' },
-            { s: 'rxe', r: 8, t: 0 },
-            { s: 'suite4sd', r: 9, t: 0 }
+            { s: 'simform', r: 1, t: 0, sub: 'formulier sociaal domein' },
+            { s: 'ediensten', r: 2, t: 1, sub: 'formulier Burgerzaken' },
+            { s: 'digid', r: 3, t: 0, sub: 'inloggen' },
+            { s: 'centricbz', r: 4, t: 1, sub: 'alleen Burgerzaken' },
+            { s: 'rxe', r: 5, t: 0 },
+            { s: 'pip', r: 6, t: 0, sub: 'inwoner volgt de zaak' },
+            { s: 'rxfront', r: 7, t: 1, sub: 'KCC ziet de zaak' }
         ],
-        verbindingen: [['website','digid'],['digid','brp'],['brp','gbav'],['brp','simform'],['brp','ediensten'],
-            ['simform','rxe'],['ediensten','centricbz'],['centricbz','aangesloten'],['aangesloten','rxe'],['rxe','suite4sd']],
+        verbindingen: [['website','simform'],['website','ediensten'],['simform','digid'],['ediensten','digid'],
+            ['digid','rxe'],['digid','centricbz'],['centricbz','rxe'],['rxe','pip'],['rxe','rxfront']],
         ritten: [
-            { naam: 'Uittreksel BRP', stops: [
+            { naam: 'Burgerzaken: uittreksel BRP', stops: [
                 ['website', 'Een inwoner zoekt op de website hoe je een uittreksel aanvraagt.'],
+                ['ediensten', 'Het formulier opent in Centric eDiensten.'],
                 ['digid', 'De inwoner logt in met DigiD.'],
-                ['brp', 'Naam en adres worden opgehaald uit de BRP en alvast ingevuld.'],
-                ['ediensten', 'De inwoner vult het formulier in Centric eDiensten in.'],
                 ['centricbz', 'De aanvraag komt binnen in Centric Burgerzaken.'],
-                ['aangesloten', 'Uittreksel BRP is een aangesloten product: ja.'],
-                ['rxe', 'De zaak staat ook in Rx.Enterprise. Zo zien het KCC en de PIP hem.']
+                ['rxe', 'De zaak staat ook in Rx.Enterprise.'],
+                ['pip', 'De inwoner volgt de zaak op de PIP.'],
+                ['rxfront', 'Het KCC ziet de zaak in Rx.Front.']
             ] },
-            { naam: 'Aanvraag GPK', stops: [
+            { naam: 'Sociaal domein: aanvraag GPK', stops: [
                 ['website', 'Een inwoner wil een gehandicaptenparkeerkaart.'],
+                ['simform', 'Het formulier opent in SIMform.'],
                 ['digid', 'De inwoner logt in met DigiD.'],
-                ['brp', 'Naam en adres worden uit de BRP gehaald.'],
-                ['simform', 'De inwoner vult het formulier in SIMform in.'],
                 ['rxe', 'SIMform levert de aanvraag af. Rx.Enterprise maakt er een zaak van.'],
-                ['suite4sd', 'De behandelaar pakt de zaak op in Suite4SD.']
+                ['pip', 'De inwoner volgt de zaak op de PIP.'],
+                ['rxfront', 'Het KCC ziet de zaak in Rx.Front.']
             ] }
         ]
     },

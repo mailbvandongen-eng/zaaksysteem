@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    const VERSIE = '3.0.2';
+    const VERSIE = '3.0.3';
     const script = document.currentScript;
     const BASIS = new URL('..', script.src).href; // map van de site
     const url = p => new URL(p, BASIS).href;
