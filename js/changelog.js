@@ -4,6 +4,11 @@
 
 const changelog = [
     {
+        versie: "4.0.3",
+        datum: "2026-12-09",
+        wijzigingen: ["Het stappenplan is een voorbeeld, geen vaste werkwijze. Waar het om gaat: vergeet niemand in de keten"]
+    },
+    {
         versie: "4.0.2",
         datum: "2026-12-09",
         wijzigingen: ["Pagina Wat verandert er weggehaald"]
