@@ -1,13 +1,11 @@
-// Certificaten en koppelingen: gemeten adressen (productie en test) en de koppelingen in de keten.
+// Certificaten: gemeten adressen van productie en test, kortst geldig bovenaan.
 (function () {
     'use strict';
     const S = KETEN_STATIONS;
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const naamVan = id => (S[id] && S[id].naam) || (SYSTEMEN.find(s => s.id === id) || {}).naam || id;
     const datum = d => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
     const tijd = d => new Date(d).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     const NAAM = { ok: 'In orde', letop: 'Let op', storing: 'Storing', onbekend: 'Onbekend' };
-    const gemeten = id => S[id] && (S[id].url || S[id].testUrl);
 
     function certs(bronnen) {
         const nu = new Date();
@@ -32,18 +30,6 @@
         document.getElementById('kp-tijd').textContent = a && a.gecontroleerd ? 'Laatste meting om ' + tijd(a.gecontroleerd) + '.' : '';
     }
 
-    function lijst() {
-        document.getElementById('kp-lijst').innerHTML = KOPPELINGEN.map(k => `
-            <section class="zs-kaart kp-koppeling">
-                <h3>${esc(naamVan(k.van))} <span aria-hidden="true">→</span> ${esc(naamVan(k.naar))}</h3>
-                <span class="zs-label">${esc(k.via)}</span>
-                <p>${esc(k.wat)}</p>
-                <p class="kp-let"><strong>Waar het mis kan gaan</strong></p>
-                <ul>${k.let.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-                <p class="klein">${gemeten(k.van) || gemeten(k.naar) ? 'Certificaat gemeten: zie hierboven.' : 'Alleen binnen het netwerk van de gemeente te meten.'}</p>
-            </section>`).join('');
-    }
-
     async function laad() {
         const haal = url => fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => undefined);
         let oud = null;
@@ -55,7 +41,6 @@
         certs(b);
     }
 
-    lijst();
     certs({});
     laad();
 })();

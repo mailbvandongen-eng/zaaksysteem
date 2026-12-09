@@ -9,7 +9,6 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const { SYSTEMEN, SYSTEEM_CATEGORIEEN } = require('../js/data-systemen.js');
 const { ZAAKTYPEN, ZAAKTYPE_DOMEINEN, PIP_FILTER } = require('../js/data-zaaktypen.js');
-const { BEGRIPPEN } = require('../js/data-begrippen.js');
 const { KETEN_STATIONS } = require('../js/keten-data.js');
 const { ZOEK_PAGINAS } = require('../js/zoekindex.js');
 
@@ -45,12 +44,6 @@ test('aantal aangesloten BZ-producten op de spoorbaan = lijst zaaktypen', () => 
     assert.equal(KETEN_AANGESLOTEN_BZ, ZAAKTYPEN.filter(z => z.domein === 'Burgerzaken' && z.status === 'live').length);
 });
 
-test('begrippen: uniek en ingevuld', () => {
-    const namen = BEGRIPPEN.map(b => b[0].toLowerCase());
-    assert.equal(new Set(namen).size, namen.length);
-    for (const [b, u] of BEGRIPPEN) assert.ok(u.length > 15, b);
-});
-
 test('versie overal gelijk (site.js, versie.json, ?v= in alle pagina\'s)', () => {
     execFileSync('node', [path.join(root, 'tools/versie.mjs')], { stdio: 'pipe' });
     const { changelog } = (() => { const s = fs.readFileSync(path.join(root, 'js/changelog.js'), 'utf8'); return Function(s + ';return { changelog }')(); })();
@@ -80,9 +73,9 @@ test('geen inloggegevens of interne adressen in de openbare site', () => {
 });
 
 test('elke pagina gebruikt de gedeelde opbouw', () => {
-    for (const p of ['index.html', 'keten.html', 'koppelingen.html', 'implementatie/omzetten.html', 'rol/beheer.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
+    for (const p of ['index.html', 'keten.html', 'koppelingen.html', 'implementatie/omzetten.html', 'rol/registratie.html', 'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html',
         'componenten/pip.html', 'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html',
-        'naslag/zaaktypen.html', 'naslag/begrippen.html']) {
+        'naslag/zaaktypen.html']) {
         const s = fs.readFileSync(path.join(root, p), 'utf8');
         assert.match(s, /<div id="zs-kop"><\/div>\s*<script src="(\.\.\/)?js\/site\.js\?v=/, p);
         assert.match(s, /<body data-sectie="[a-z]+" data-pagina="[a-z]+"/, p);

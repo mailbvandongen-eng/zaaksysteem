@@ -56,21 +56,6 @@
         if (location.hash === '#pip') setTimeout(() => $('pip').scrollIntoView(), 50);
     }
 
-    // ---------- Begrippen ----------
-    function begrippen() {
-        const zoek = $('nl-zoek');
-        const lijst = BEGRIPPEN.slice().sort((a, b) => a[0].localeCompare(b[0], 'nl'));
-        function toon() {
-            const q = norm(zoek.value.trim());
-            const deel = lijst.filter(([b, u]) => !q || norm(b + ' ' + u).includes(q));
-            $('nl-begrippen').innerHTML = deel.map(([b, u]) => `
-                <div class="zs-kaart nl-begrip" id="${slug(b)}"><h3>${esc(b)}</h3><p>${esc(u)}</p></div>`).join('') || '<p class="klein">Geen begrip gevonden.</p>';
-        }
-        zoek.addEventListener('input', toon);
-        toon();
-        if (location.hash) { const e = document.getElementById(location.hash.slice(1)); if (e) { e.classList.add('nl-licht'); setTimeout(() => e.scrollIntoView({ block: 'center' }), 50); } }
-    }
-
     // ---------- Systemen ----------
     function systemen() {
         const zoek = $('nl-zoek');
@@ -91,7 +76,7 @@
                         ${s.punten && s.punten.length ? `<ul>${s.punten.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
                         ${s.koppeling ? `<p class="klein"><strong>Koppeling:</strong> ${esc(s.koppeling)}</p>` : ''}
                         ${s.noot ? `<p class="nl-noot">${esc(s.noot)}</p>` : ''}
-                        ${opSpoor(s.id) ? `<a class="nl-spoorlink" href="${pre}keten.html?station=${esc(s.id)}">Bekijk op de ketenkaart</a>` : ''}
+                        ${opSpoor(s.id) ? `<a class="nl-spoorlink" href="${pre}keten.html?station=${esc(s.id)}">Bekijk in de ketens</a>` : ''}
                     </section>`).join('')}</div>`;
             }).join('') || '<p class="klein">Geen systeem gevonden.</p>';
         }
@@ -131,6 +116,6 @@
         zoek.addEventListener('input', toon);
     }
 
-    const doe = { zaaktypen, begrippen, systemen, ketenafstemming, registratie }[pagina];
+    const doe = { zaaktypen, systemen, ketenafstemming, registratie }[pagina];
     if (doe) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', doe); else doe(); }
 })();

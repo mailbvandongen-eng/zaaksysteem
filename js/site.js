@@ -5,14 +5,14 @@
 (function () {
     'use strict';
 
-    const VERSIE = '3.0.3';
+    const VERSIE = '4.0.0';
     const script = document.currentScript;
     const BASIS = new URL('..', script.src).href; // map van de site
     const url = p => new URL(p, BASIS).href;
 
     const ICOON = {
         start: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-        architectuur: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        beheer: '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
         keten: '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
         rol: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
         aansluiten: '<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
@@ -26,23 +26,21 @@
     const SECTIES = [
         { id: 'start', naam: 'Start', paginas: [['start', 'index.html', 'Start']] },
         { id: 'rol', naam: 'Mijn rol', paginas: [
-            ['beheer', 'rol/beheer.html', 'Beheer en keyusers'],
-            ['registratie', 'rol/registratie.html', 'Team Registratie'],
             ['behandelaar', 'perspectief/behandelaar.html', 'Behandelaar'],
             ['kcc', 'perspectief/kcc.html', 'KCC'],
+            ['registratie', 'rol/registratie.html', 'Team Registratie'],
             ['inwoner', 'perspectief/aanvrager.html', 'Inwoner'],
             ['pip', 'componenten/pip.html', 'PIP']] },
-        { id: 'architectuur', naam: 'Architectuur', paginas: [
-            ['kaart', 'keten.html', 'Ketenkaart'],
-            ['koppelingen', 'koppelingen.html', 'Certificaten en koppelingen']] },
         { id: 'aansluiten', naam: 'Aansluiten', paginas: [
             ['omzetten', 'implementatie/omzetten.html', 'Wat verandert er'],
             ['stappenplan', 'implementatie/stappenplan.html', 'Stappenplan'],
             ['ketenafstemming', 'implementatie/7-vinkjes.html', 'Ketenafstemming']] },
         { id: 'naslag', naam: 'Naslag', paginas: [
             ['systemen', 'componenten/systemen.html', 'Systemen'],
-            ['zaaktypen', 'naslag/zaaktypen.html', 'Zaaktypen'],
-            ['begrippen', 'naslag/begrippen.html', 'Begrippen']] }
+            ['zaaktypen', 'naslag/zaaktypen.html', 'Zaaktypen']] },
+        { id: 'beheer', naam: 'Beheer', paginas: [
+            ['kaart', 'keten.html', 'Ketens'],
+            ['koppelingen', 'koppelingen.html', 'Certificaten']] }
     ];
 
     const body = document.body;
@@ -179,7 +177,7 @@
         if (index) return index;
         const nodig = [
             ['ZOEK_PAGINAS', 'js/zoekindex.js'], ['SYSTEMEN', 'js/data-systemen.js'], ['ZAAKTYPEN', 'js/data-zaaktypen.js'],
-            ['BEGRIPPEN', 'js/data-begrippen.js'], ['KETEN_STATIONS', 'js/keten-data.js'], ['KOPPELINGEN', 'js/data-koppelingen.js']];
+            ['KETEN_STATIONS', 'js/keten-data.js']];
         for (const [glob, pad] of nodig) if (typeof window[glob] === 'undefined' && !hasGlobal(glob)) { try { await laadScript(pad); } catch (e) { /* overslaan */ } }
         const g = n => (typeof window[n] !== 'undefined' ? window[n] : globalVan(n));
         const items = [];
@@ -189,11 +187,6 @@
         const statusNaam = { live: 'aangesloten', gepland: 'gepland', niet: 'niet aangesloten' };
         for (const z of g('ZAAKTYPEN') || []) items.push({ soort: 'Zaaktype', titel: z.naam, tekst: [z.domein, statusNaam[z.status], z.toelichting].filter(Boolean).join(' · '), href: url('naslag/zaaktypen.html') + '?zoek=' + encodeURIComponent(z.naam) });
         for (const f of g('PIP_FILTER') || []) items.push({ soort: 'Zichtbaar op PIP', titel: f.code + ' ' + f.naam, tekst: f.documenttypen.map(d => d[0] + ' ' + d[1]).join(', '), href: url('naslag/zaaktypen.html') + '?zoek=' + encodeURIComponent(f.code) + '#pip' });
-        for (const k of g('KOPPELINGEN') || []) {
-            const nm = id => (S[id] && S[id].naam) || id;
-            items.push({ soort: 'Koppeling', titel: nm(k.van) + ' → ' + nm(k.naar), tekst: [k.via, k.wat, k.let.join(' ')].join(' · '), href: url('koppelingen.html') + '#koppelingen' });
-        }
-        for (const [b, u] of g('BEGRIPPEN') || []) items.push({ soort: 'Begrip', titel: b, tekst: u, href: url('naslag/begrippen.html') + '#' + slug(b) });
         for (const p of g('ZOEK_PAGINAS') || []) items.push({ soort: p.pagina, titel: p.titel, tekst: p.tekst, href: url(p.pad) + (p.anker ? '#' + p.anker : '') });
         items.forEach(i => { i.nt = norm(i.titel); i.nx = norm(i.tekst); });
         index = items;
@@ -245,7 +238,7 @@
         await bouwIndex();
         const toon = () => {
             const q = veld.value.trim();
-            if (!q) { res.innerHTML = '<p class="zs-leeg">Zoek in de ketenkaart, koppelingen, systemen, zaaktypen, documenttypen, begrippen en alle pagina\'s.</p>'; return; }
+            if (!q) { res.innerHTML = '<p class="zs-leeg">Zoek in de ketens, systemen, zaaktypen en alle pagina\'s.</p>'; return; }
             const termen = norm(q).split(/\s+/).filter(Boolean);
             const r = zoek(q);
             res.innerHTML = r.length ? r.map(i => `

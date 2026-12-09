@@ -58,57 +58,48 @@ try {
         await page.goto(basis + 'index.html');
         await page.waitForSelector('.st-lijn');
         assert.match(await page.textContent('main h2'), /Zaakgericht werken/);
-        assert.deepEqual(await page.$$eval('.zs-tabbalk .zs-tab span', e => e.map(x => x.textContent)), ['Start', 'Mijn rol', 'Architectuur', 'Aansluiten', 'Naslag']);
-        assert.match(await page.textContent('#st-stand'), /22\s*zaaktypen aangesloten/);
-        assert.equal(await page.locator('.st-ingang', { hasText: 'Ketentest' }).count(), 0, 'geen ketentest meer');
+        assert.deepEqual(await page.$$eval('.zs-tabbalk .zs-tab span', e => e.map(x => x.textContent)), ['Start', 'Mijn rol', 'Aansluiten', 'Naslag', 'Beheer']);
+        assert.equal(await page.locator('.st-lijn').count(), 4, 'vier vragen');
         await page.screenshot({ path: `${uit}/iphone-${schema}-start.png`, fullPage: true });
         await page.click('.st-lijn[href="keten.html#aanvragen"]');
         await page.waitForURL(/keten\.html#aanvragen/);
         await page.waitForSelector('#lijn-aanvragen .kt-rij');
-        assert.match(await page.textContent('main h2'), /Ketenkaart/);
+        assert.match(await page.textContent('main h2'), /Ketens/);
         assert.equal(await page.getAttribute('#tab-aanvragen', 'aria-selected'), 'true');
         assert.deepEqual(await page.$$eval('.kt-tab', t => t.map(x => x.textContent.trim())), ['Aanvullen', 'Vragen', 'Aanvragen', 'Inzien of toevoegen', 'Antwoord', 'BRP-gegevens']);
-        assert.equal(await page.locator('.kt-status, .kt-rit-knop.nalopen, #rit, .lamp-ok, .lamp-onbekend').count(), 0, 'geen lampjes, nalopen of testrit');
+        assert.equal(await page.locator('.kt-status, .kt-rit-knop, #rit, .lamp-ok, .kt-uitleg').count(), 0, 'geen lampjes, ritten of uitleg');
         await geenOverloop(page);
         await page.screenshot({ path: `${uit}/iphone-${schema}-kaart.png`, fullPage: true });
         await page.click('#lijn-aanvragen .kt-rij[data-station="simform"]');
         await page.waitForSelector('#kt-paneel:not([hidden])');
         const p = await page.textContent('#kt-paneel');
-        assert.match(p, /Koppelingen/); assert.match(p, /SIMform → Rx.Enterprise/); assert.match(p, /Waar het mis kan gaan/);
+        assert.match(p, /Gekoppeld met/); assert.match(p, /Rx.Enterprise/); assert.match(p, /Let op/);
+        assert.ok(p.length < 400, 'paneel kort: ' + p.length + ' tekens');
         await page.waitForTimeout(400);
         await page.screenshot({ path: `${uit}/iphone-${schema}-paneel.png` });
         await page.keyboard.press('Escape');
-        for (const sel of ['.kt-tab', '.kt-rit-knop', '.kt-rij', '.zs-tabbalk .zs-tab', '.zs-zoekknop']) {
+        for (const sel of ['.kt-tab', '.kt-rij', '.zs-tabbalk .zs-tab', '.zs-zoekknop']) {
             const h = await page.locator(sel + ':visible').first().evaluate(e => e.getBoundingClientRect().height);
             assert.ok(h >= 44, `${sel} is ${h}px hoog`);
         }
-        ok(`iPhone ${schema}: start → ketenkaart, zes lijnen zonder lampjes, stationspaneel met koppelingen, knoppen ≥44px`);
+        ok(`iPhone ${schema}: start (4 vragen) → ketens, zes lijnen, kort stationspaneel, knoppen ≥44px`);
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
 
-    // Rijd mee (uitleg) en de wissel
+    // Wissel en onthouden lijn
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
         await page.goto(basis + 'keten.html#aanvullen');
-        await page.waitForSelector('#lijn-aanvullen .kt-rit-knop');
-        await page.click('#lijn-aanvullen .kt-rit-knop[data-rit="1"]');
-        const u = page.locator('#lijn-aanvullen .kt-uitleg');
-        assert.match(await u.textContent(), /Papier aan de balie · stap 1 van 5/);
-        for (let i = 0; i < 4; i++) await u.locator('.volgende').click();
-        assert.match(await u.textContent(), /werkvoorraad in Rx.Enterprise/);
-        await page.waitForTimeout(600);
-        await page.screenshot({ path: `${uit}/iphone-rijdmee.png` });
-        await u.locator('.volgende').click();
-        assert.ok(await u.isHidden());
+        await page.waitForSelector('#lijn-aanvullen .kt-rij');
         await page.click('#lijn-aanvullen .kt-rij[data-station="aangesloten"]');
         const w = await page.textContent('#kt-paneel');
-        assert.match(w, /9 producten/); assert.match(w, /balieprocessen/);
+        assert.match(w, /9 producten/); assert.match(w, /balieprocessen/); assert.match(w, /Dyanix/);
         await page.keyboard.press('Escape');
         await page.reload();
         await page.waitForSelector('.kt-tab');
         assert.equal(await page.getAttribute('#tab-aanvullen', 'aria-selected'), 'true', 'gekozen lijn onthouden');
-        ok('Rijd mee: balie → postkamer → Dyanix → Rx.Enterprise; wissel met 9 producten; lijn onthouden');
+        ok('Wissel: Ja/Nee en 9 producten; gekozen lijn onthouden');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -123,14 +114,13 @@ try {
         assert.match(certs[0], /Gemeentewestland\.nl.*Productie.*12 dagen/, 'kortst geldige certificaat bovenaan');
         assert.ok(certs.some(c => /SIMform.*Test.*preproductie.*alleen open binnen het netwerk/.test(c)), 'testomgeving gemeten');
         assert.equal(await page.locator('.kp-cert.letop').count(), 1);
-        assert.ok(await page.locator('.kp-koppeling').count() >= 10);
-        assert.match(await page.textContent('#kp-lijst'), /Centric Cloud Adapter/);
+        assert.equal(await page.locator('.kp-koppeling').count(), 0, 'geen tekstblokken');
         await geenOverloop(page);
         await page.screenshot({ path: `${uit}/iphone-koppelingen.png`, fullPage: true });
-        await page.goto(basis + 'status.html');
-        await page.waitForURL(/koppelingen\.html/);
+        await page.goto(basis + 'rol/beheer.html');
+        await page.waitForURL(/keten\.html/);
         storingen = null;
-        ok('Certificaten en koppelingen: gemeten certificaten (productie en test), kortste eerst; koppelingen met waar het mis kan gaan; oude link werkt');
+        ok('Certificaten: productie en test, kortste eerst, geen tekstblokken; oude link werkt');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -138,9 +128,9 @@ try {
     // Opbouw op elke pagina
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
-        const paginas = ['index.html', 'keten.html', 'koppelingen.html', 'implementatie/omzetten.html', 'rol/beheer.html', 'rol/registratie.html',
+        const paginas = ['index.html', 'keten.html', 'koppelingen.html', 'implementatie/omzetten.html', 'rol/registratie.html',
             'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html', 'componenten/pip.html',
-            'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html', 'naslag/zaaktypen.html', 'naslag/begrippen.html'];
+            'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html', 'naslag/zaaktypen.html'];
         for (const p of paginas) {
             await page.goto(basis + p);
             await page.waitForSelector('.zs-tabbalk');
@@ -158,7 +148,7 @@ try {
             assert.ok(!m.test, p + ': testtool-resten of technische termen');
             await geenOverloop(page);
         }
-        ok('Alle 15 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt, geen testtool-resten');
+        ok('Alle 13 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt, geen testtool-resten');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -166,7 +156,7 @@ try {
     // Zoeken
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone, colorScheme: 'dark' });
-        await page.goto(basis + 'naslag/begrippen.html');
+        await page.goto(basis + 'componenten/systemen.html');
         await page.click('#zs-zoekknop');
         await page.fill('#zs-zoekveld', 'uittreksel');
         await page.waitForSelector('.zs-resultaat');
@@ -244,14 +234,14 @@ try {
         const { ctx, page } = await nieuw(wk, { ...iphone });
         let serverVersie = null;
         await ctx.route(/\/versie\.json/, route => serverVersie ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ versie: serverVersie }) }) : route.continue());
-        await page.goto(basis + 'rol/beheer.html');
+        await page.goto(basis + 'componenten/systemen.html');
         await page.waitForSelector('#zs-versie');
         assert.equal(await page.locator('#zs-wijzigingen').count(), 0, 'eerste bezoek: geen scherm');
         assert.ok(await page.isHidden('#zs-update'));
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 3\.0\.3/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 4\.0\.0/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');
@@ -289,7 +279,7 @@ try {
         await page.locator('#lijn-aanvullen .kt-rij[data-station="dds"], #lijn-brpstroom .kt-rij[data-station="dds"]').first().evaluate(e => e.scrollIntoView({ block: 'center' }));
         await page.locator('#lijn-brpstroom .kt-rij[data-station="dds"]').click();
         await page.waitForSelector('#kt-paneel:not([hidden])');
-        assert.match(await page.textContent('#kt-paneel'), /familie Duck/);
+        assert.match(await page.textContent('#kt-paneel'), /testpersonen/);
         await page.screenshot({ path: `${uit}/desktop-${schema}-paneel.png` });
         await page.goto(basis + 'koppelingen.html');
         await page.waitForSelector('.kp-cert');

@@ -4,6 +4,14 @@
 
 const changelog = [
     {
+        versie: "4.0.0",
+        datum: "2026-12-09",
+        wijzigingen: [
+            "Compacter: minder tekst, alleen het nodige",
+            "Beheer staat achteraan, met de ketens en de certificaten"
+        ]
+    },
+    {
         versie: "3.0.3",
         datum: "2026-12-09",
         wijzigingen: ["Lijn Aanvragen klopt nu: twee routes, Burgerzaken via eDiensten en Centric Burgerzaken, sociaal domein via SIMform. Allebei naar Rx.Enterprise, de PIP en Rx.Front"]
