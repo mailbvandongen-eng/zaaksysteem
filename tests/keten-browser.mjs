@@ -128,7 +128,7 @@ try {
     // Opbouw op elke pagina
     {
         const { ctx, page, fouten } = await nieuw(wk, { ...iphone });
-        const paginas = ['index.html', 'keten.html', 'koppelingen.html', 'implementatie/omzetten.html', 'rol/registratie.html',
+        const paginas = ['index.html', 'keten.html', 'koppelingen.html', 'rol/registratie.html',
             'perspectief/behandelaar.html', 'perspectief/kcc.html', 'perspectief/aanvrager.html', 'componenten/pip.html',
             'implementatie/stappenplan.html', 'implementatie/7-vinkjes.html', 'componenten/systemen.html', 'naslag/zaaktypen.html'];
         for (const p of paginas) {
@@ -148,7 +148,7 @@ try {
             assert.ok(!m.test, p + ': testtool-resten of technische termen');
             await geenOverloop(page);
         }
-        ok('Alle 13 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt, geen testtool-resten');
+        ok('Alle 12 pagina\'s: kop, submenu, tabbalk onderin, niets overlapt, geen testtool-resten');
         assert.deepEqual(fouten, []);
         await ctx.close();
     }
@@ -241,7 +241,7 @@ try {
         await page.evaluate(() => localStorage.setItem('zs-gezien-versie', '1.9.0'));
         await page.reload();
         await page.waitForSelector('#zs-wijzigingen');
-        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 4\.0\.1/);
+        assert.match(await page.textContent('#zs-wijzigingen'), /Versie 4\.0\.2/);
         await page.screenshot({ path: `${uit}/iphone-wijzigingen.png` });
         await page.check('#zs-niet-meer');
         await page.keyboard.press('Escape');

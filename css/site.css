@@ -382,24 +382,6 @@ body.zs main * { scroll-margin-top: calc(var(--kop-h) + var(--sub-h) + 12px); sc
 .sw-oorzaken li { display: flex; gap: .55rem; font-size: .9rem; line-height: 1.4; }
 .sw-oorzaken b { flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: #D93025; color: #fff; font-size: .75rem; }
 
-/* ---------- Wat verandert er (omzetten) ---------- */
-.om-lijst { list-style: none; margin: .5rem 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .6rem; counter-reset: om; }
-.om-punt { background: var(--zs-kaart); border: 1px solid var(--zs-rand); border-radius: 14px; padding: .8rem 1rem; }
-.om-punt.klaar { border-color: color-mix(in srgb, #2E9E44 50%, transparent); }
-.om-punt p { margin: .4rem 0 0; font-size: .92rem; line-height: 1.5; }
-.om-vink { display: flex; align-items: center; gap: .7rem; min-height: 44px; font-weight: 700; font-size: 1rem; cursor: pointer; }
-.om-vink input { width: 24px; height: 24px; accent-color: #2E9E44; flex: none; }
-.om-wissel { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .88rem; }
-.om-was { padding: .2rem .55rem; border-radius: 8px; background: var(--tint-rood); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
-.om-wordt { padding: .2rem .55rem; border-radius: 8px; background: var(--tint-groen); font-weight: 600; }
-.om-pijl { color: var(--zs-tekst2); }
-@media (max-width: 600px) {
-    .db-rij { grid-template-columns: minmax(0, 1fr) 76px 64px; }
-    .db-cel { justify-content: center; padding: 0; }
-    .db-cel span { display: none; }
-    .db-cel .kt-lamp { width: 16px; height: 16px; }
-    .db-kopregel span { padding: 0; text-align: center; font-size: .68rem; }
-}
 
 /* ---------- Certificaten en koppelingen ---------- */
 .kp-certs { display: flex; flex-direction: column; border: 1px solid var(--zs-rand); border-radius: 12px; overflow: hidden; background: var(--zs-kaart); margin-bottom: .5rem; }

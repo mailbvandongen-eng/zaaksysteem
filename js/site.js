@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-    const VERSIE = '4.0.1';
+    const VERSIE = '4.0.2';
     const script = document.currentScript;
     const BASIS = new URL('..', script.src).href; // map van de site
     const url = p => new URL(p, BASIS).href;
@@ -32,7 +32,6 @@
             ['inwoner', 'perspectief/aanvrager.html', 'Inwoner'],
             ['pip', 'componenten/pip.html', 'PIP']] },
         { id: 'aansluiten', naam: 'Aansluiten', paginas: [
-            ['omzetten', 'implementatie/omzetten.html', 'Wat verandert er'],
             ['stappenplan', 'implementatie/stappenplan.html', 'Stappenplan'],
             ['ketenafstemming', 'implementatie/7-vinkjes.html', 'Ketenafstemming']] },
         { id: 'naslag', naam: 'Naslag', paginas: [

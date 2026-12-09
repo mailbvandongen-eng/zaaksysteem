@@ -4,6 +4,11 @@
 
 const changelog = [
     {
+        versie: "4.0.2",
+        datum: "2026-12-09",
+        wijzigingen: ["Pagina Wat verandert er weggehaald"]
+    },
+    {
         versie: "4.0.1",
         datum: "2026-12-09",
         wijzigingen: ["Behandelaar: voor de meeste behandelaars verandert er niets; alleen werkverdelers werken tijdelijk in Rx.Enterprise én Corsa"]
