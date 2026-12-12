@@ -1,0 +1,56 @@
+{
+  "gecontroleerd": "2026-12-12T15:22:01.881Z",
+  "bron": "server",
+  "stations": {
+    "simform": {
+      "url": "https://loket.gemeentewestland.nl/",
+      "http": 200,
+      "ms": 155,
+      "certTot": "2027-03-26T23:59:59.000Z",
+      "certDagen": 104,
+      "certUitgever": "DigiCert Inc"
+    },
+    "digid": {
+      "url": "https://www.digid.nl/",
+      "http": 200,
+      "ms": 163,
+      "certTot": "2027-04-06T18:32:28.000Z",
+      "certDagen": 115,
+      "certUitgever": "CERTSIGN SA"
+    },
+    "website": {
+      "url": "https://www.gemeentewestland.nl/",
+      "http": 200,
+      "ms": 252,
+      "certTot": "2026-12-20T23:59:59.000Z",
+      "certDagen": 8,
+      "certUitgever": "Sectigo Limited"
+    },
+    "ediensten": {
+      "url": "https://edienstenburgerzaken.gemeentewestland.nl/Uittreksel/Login/",
+      "http": 200,
+      "ms": 326,
+      "certTot": "2027-06-13T23:59:59.000Z",
+      "certDagen": 183,
+      "certUitgever": "Sectigo Limited"
+    }
+  },
+  "test": {
+    "digid": {
+      "url": "https://preprod1.digid.nl/inloggen",
+      "http": 302,
+      "ms": 77,
+      "certTot": "2027-01-16T09:26:19.000Z",
+      "certDagen": 34,
+      "certUitgever": "CERTSIGN SA"
+    },
+    "simform": {
+      "url": "https://preproductie.gemeentewestland.nl/",
+      "http": 403,
+      "ms": 102,
+      "certTot": "2027-04-22T23:59:59.000Z",
+      "certDagen": 131,
+      "certUitgever": "DigiCert Inc"
+    }
+  }
+}
